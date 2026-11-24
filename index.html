@@ -1,0 +1,3584 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedievaLLM — Ancient Tomb of LLM Revenants & MCP Relics</title>
+  <!-- Google Fonts for Medieval Tomb Typography & Crisp UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip for client-side .zip packaging -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            crypt: {
+              950: '#070609',
+              900: '#0d0c11',
+              850: '#131119',
+              800: '#1a1722',
+              700: '#272333',
+              600: '#383247',
+            },
+            bone: {
+              100: '#f5efe1',
+              200: '#e6dec8',
+              300: '#cfc2a3',
+              400: '#a89979',
+              500: '#7d7056',
+            },
+            ember: {
+              300: '#f6c467',
+              400: '#d4af37',
+              500: '#b58922',
+              600: '#8c6210',
+            },
+            blight: {
+              400: '#4fd19c',
+              500: '#2e9e71',
+              900: '#0c291e',
+            },
+            blood: {
+              400: '#e05252',
+              500: '#a82424',
+              700: '#6e1313',
+              900: '#2d0707',
+            }
+          },
+          fontFamily: {
+            display: ['"Cinzel Decorative"', 'serif'],
+            serif: ['"Cinzel"', 'serif'],
+            lore: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --torch-glow: rgba(212, 175, 55, 0.14);
+      --necro-glow: rgba(79, 209, 156, 0.14);
+    }
+
+    body {
+      background-color: #070609;
+      color: #e6dec8;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.07) 0%, transparent 50%),
+        radial-gradient(circle at 15% 80%, rgba(46, 158, 113, 0.04) 0%, transparent 45%),
+        radial-gradient(circle at 85% 50%, rgba(168, 36, 36, 0.04) 0%, transparent 50%);
+    }
+
+    /* Tier 1: Ornate Stone Slab (Reserved for High-Importance Focal Elements) */
+    .stone-slab {
+      background: linear-gradient(165deg, #16141d 0%, #0d0b11 70%, #09080c 100%);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 
+        inset 0 1px 0 rgba(230, 222, 200, 0.08),
+        inset 0 0 24px rgba(0, 0, 0, 0.8),
+        0 12px 32px -8px rgba(0, 0, 0, 0.9);
+      position: relative;
+    }
+
+    .stone-slab::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(212, 175, 55, 0.13);
+      pointer-events: none;
+    }
+
+    /* Tier 2: Clean Structural Panel (Standard Cards, Sidebars, Inspector) */
+    .crypt-panel {
+      background: linear-gradient(180deg, #131119 0%, #0c0b10 100%);
+      border: 1px solid #272333;
+      box-shadow: 
+        inset 0 1px 0 rgba(230, 222, 200, 0.04),
+        0 8px 24px -8px rgba(0, 0, 0, 0.75);
+      position: relative;
+    }
+
+    .stone-slab-interactive {
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .stone-slab-interactive:hover {
+      border-color: rgba(212, 175, 55, 0.45);
+      box-shadow: 
+        inset 0 1px 0 rgba(212, 175, 55, 0.16),
+        0 14px 32px -8px rgba(0, 0, 0, 0.92),
+        0 0 18px rgba(212, 175, 55, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .sarcophagus-active {
+      border-color: rgba(212, 175, 55, 0.75) !important;
+      box-shadow: 
+        inset 0 0 24px rgba(212, 175, 55, 0.1),
+        0 0 24px rgba(212, 175, 55, 0.16) !important;
+    }
+
+    /* Tier 3: Carved Recessed Panel (Nested items, inputs, code) */
+    .recessed-crypt {
+      background: #08070b;
+      border: 1px solid #221d2b;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Parchment Scroll Effect for System Prompts */
+    .parchment-dark {
+      background: #09080d;
+      border: 1px solid #272333;
+      border-left: 3px solid #8c6210;
+      box-shadow: inset 0 2px 14px rgba(0,0,0,0.8);
+    }
+
+    /* Subtle static seal glow */
+    .torch-glow {
+      filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.35));
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #08070b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2f293d;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8c6210;
+    }
+
+    /* Corner Ornaments (Only for Tier 1 Ornate Slabs) */
+    .corner-rune {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: #a6781c;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    .corner-tl { top: 7px; left: 7px; border-top: 1.5px solid; border-left: 1.5px solid; }
+    .corner-tr { top: 7px; right: 7px; border-top: 1.5px solid; border-right: 1.5px solid; }
+    .corner-bl { bottom: 7px; left: 7px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+    .corner-br { bottom: 7px; right: 7px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+    /* Chiseled Buttons */
+    .btn-gold {
+      background: linear-gradient(180deg, #382a11 0%, #1f1608 100%);
+      border: 1px solid #9c6f18;
+      color: #f6c467;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+      box-shadow: inset 0 1px 0 rgba(246, 196, 103, 0.22), 0 2px 8px rgba(0,0,0,0.6);
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      background: linear-gradient(180deg, #4d3917 0%, #2b1f0b 100%);
+      border-color: #d4af37;
+      color: #fff5d6;
+      box-shadow: inset 0 1px 0 rgba(246, 196, 103, 0.35), 0 0 14px rgba(212, 175, 55, 0.25);
+    }
+    .btn-gold:active {
+      transform: translateY(1px);
+    }
+
+    .btn-necro {
+      background: linear-gradient(180deg, #112e23 0%, #091913 100%);
+      border: 1px solid #2e9e71;
+      color: #7ce8be;
+      box-shadow: inset 0 1px 0 rgba(124, 232, 190, 0.18), 0 2px 8px rgba(0,0,0,0.6);
+      transition: all 0.2s ease;
+    }
+    .btn-necro:hover {
+      background: linear-gradient(180deg, #184232 0%, #0d261d 100%);
+      border-color: #4fd19c;
+      color: #c6ffea;
+      box-shadow: 0 0 14px rgba(79, 209, 156, 0.25);
+    }
+
+    .btn-stone {
+      background: linear-gradient(180deg, #1e1a28 0%, #120f18 100%);
+      border: 1px solid #352f44;
+      color: #cfc2a3;
+      transition: all 0.2s ease;
+    }
+    .btn-stone:hover {
+      border-color: #7d7056;
+      color: #f5efe1;
+      background: linear-gradient(180deg, #272233 0%, #17131f 100%);
+    }
+
+    /* Subtle Crypt Mist & Vignette */
+    .tomb-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      background: radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
+    }
+    .tomb-fog {
+      position: fixed;
+      width: 140vw;
+      height: 55vh;
+      left: -20vw;
+      pointer-events: none;
+      z-index: 1;
+      filter: blur(75px);
+      opacity: 0.04;
+      border-radius: 50%;
+    }
+    .tomb-fog-a {
+      bottom: -12vh;
+      background: #b89446;
+      animation: tombFogDrift 65s ease-in-out infinite alternate;
+    }
+    .tomb-fog-b {
+      bottom: 18vh;
+      background: #3b6b5c;
+      animation: tombFogDrift 90s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes tombFogDrift {
+      from { transform: translateX(-6vw); }
+      to { transform: translateX(6vw); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-ember-500/30 selection:text-ember-300 relative">
+
+  <!-- Background Floating Tomb Dust / Ash Canvas & Crypt Mist -->
+  <div class="tomb-fog tomb-fog-a"></div>
+  <div class="tomb-fog tomb-fog-b"></div>
+  <div class="tomb-vignette"></div>
+  <canvas id="tomb-particles" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
+
+  <!-- Ambient Top Vignette & Torch Bar -->
+  <div class="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-ember-500/60 to-transparent z-50"></div>
+
+  <!-- TOP HEADER / TOMB ARCHWAY -->
+  <header class="sticky top-0 z-40 border-b border-crypt-700/90 bg-crypt-950/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Brand / Seal -->
+      <div class="flex items-center gap-3 cursor-pointer group shrink-0" onclick="switchTab('vault')">
+        <div class="w-9 h-9 recessed-crypt flex items-center justify-center border border-ember-500/45 torch-glow">
+          <!-- Skull & Runic Crown SVG -->
+          <svg class="w-5 h-5 text-ember-400 transition-transform group-hover:scale-105" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L9 6L5 4L6 9C4.5 10.5 4 12.5 4 14.5C4 17.5 6.5 19.5 8 20V22H16V20C17.5 19.5 20 17.5 20 14.5C20 12.5 19.5 10.5 18 9L19 4L15 6L12 2Z" />
+            <circle cx="9.5" cy="14" r="1.5" fill="currentColor" />
+            <circle cx="14.5" cy="14" r="1.5" fill="currentColor" />
+            <path stroke-linecap="round" d="M10 19V22M14 19V22M12 18.5V22" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-base sm:text-lg tracking-wider text-bone-100 uppercase leading-none">
+            Medieva<span class="text-ember-400">LLM</span>
+          </h1>
+          <p class="hidden sm:block text-[11px] font-mono text-bone-400 tracking-wide mt-0.5">
+            LLM Personas · MCP Servers · Workflows
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Stone Tablets -->
+      <nav class="hidden lg:flex items-center gap-1 bg-crypt-900/90 p-1 border border-crypt-700/80">
+        <button onclick="switchTab('vault')" id="nav-vault" class="nav-tab px-3.5 py-1.5 text-xs font-serif uppercase tracking-wider transition-all flex items-center gap-2 whitespace-nowrap bg-ember-500/15 text-ember-300 border border-ember-500/50">
+          <span>Vault</span>
+          <span id="char-count-badge" class="px-1.5 py-0.5 bg-crypt-950 text-ember-400 font-mono text-[10px] border border-ember-600/30 leading-none">6</span>
+        </button>
+        <button onclick="switchTab('grimoire')" id="nav-grimoire" class="nav-tab px-3.5 py-1.5 text-xs font-serif uppercase tracking-wider transition-all flex items-center gap-2 whitespace-nowrap text-bone-300 hover:text-bone-100 border border-transparent">
+          <span>Inspector &amp; ZIP</span>
+        </button>
+        <button onclick="switchTab('altar')" id="nav-altar" class="nav-tab px-3.5 py-1.5 text-xs font-serif uppercase tracking-wider transition-all flex items-center gap-2 whitespace-nowrap text-bone-300 hover:text-bone-100 border border-transparent">
+          <span class="w-1.5 h-1.5 rounded-full bg-blight-400"></span>
+          <span>Seance Chat</span>
+        </button>
+        <button onclick="switchTab('forge')" id="nav-forge" class="nav-tab px-3.5 py-1.5 text-xs font-serif uppercase tracking-wider transition-all flex items-center gap-2 whitespace-nowrap text-bone-300 hover:text-bone-100 border border-transparent">
+          <span>Forge</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Audio + Export -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleTombAudio()" id="audio-btn" title="Toggle Tomb Resonance & Stone SFX" class="btn-stone px-2.5 py-1.5 text-xs font-serif uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+          <svg id="audio-icon-off" class="w-4 h-4 text-bone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+          <svg id="audio-icon-on" class="w-4 h-4 text-ember-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <span class="hidden sm:inline" id="audio-label">Silence</span>
+        </button>
+
+        <button onclick="downloadActiveCharacterZip()" class="btn-gold px-3.5 py-1.5 text-xs font-serif uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden sm:inline">Exhume .ZIP</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="flex lg:hidden border-t border-crypt-800 bg-crypt-900/95 overflow-x-auto">
+      <button onclick="switchTab('vault')" id="mnav-vault" class="flex-1 py-2.5 px-3 text-[11px] font-serif uppercase tracking-wider text-center whitespace-nowrap text-ember-300 border-b-2 border-ember-400">
+        Vault
+      </button>
+      <button onclick="switchTab('grimoire')" id="mnav-grimoire" class="flex-1 py-2.5 px-3 text-[11px] font-serif uppercase tracking-wider text-center whitespace-nowrap text-bone-400">
+        Inspector
+      </button>
+      <button onclick="switchTab('altar')" id="mnav-altar" class="flex-1 py-2.5 px-3 text-[11px] font-serif uppercase tracking-wider text-center whitespace-nowrap text-bone-400">
+        Seance Chat
+      </button>
+      <button onclick="switchTab('forge')" id="mnav-forge" class="flex-1 py-2.5 px-3 text-[11px] font-serif uppercase tracking-wider text-center whitespace-nowrap text-bone-400">
+        Forge
+      </button>
+    </div>
+  </header>
+
+  <!-- CURRENTLY BOUND REVENANT BANNER -->
+  <div class="bg-crypt-900/85 border-b border-crypt-800 relative z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="hidden sm:inline uppercase font-serif tracking-wider text-bone-500 text-[10px] shrink-0">Active Vessel:</span>
+        <div class="flex items-center gap-2 bg-crypt-950 px-2.5 py-1 border border-ember-600/35 min-w-0">
+          <span id="banner-char-icon" class="text-ember-400 shrink-0">⚔️</span>
+          <span id="banner-char-name" class="font-serif font-semibold text-bone-100 tracking-wide truncate">Vaelgoth the Eternal</span>
+          <span class="hidden md:inline text-bone-500 shrink-0">•</span>
+          <span id="banner-char-title" class="hidden md:inline text-ember-300/85 italic font-lore text-sm truncate">Ancient Undead Warrior &amp; Siege Tactician</span>
+        </div>
+        <span id="banner-mcp-badge" class="hidden lg:inline-flex items-center gap-1.5 font-mono text-[11px] text-blight-400 bg-blight-900/30 border border-blight-500/25 px-2.5 py-0.5 shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-blight-400"></span>
+          MCP: @crypt-mcp/war-table-server
+        </span>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <button onclick="switchTab('grimoire')" class="text-bone-300 hover:text-ember-300 font-serif text-[11px] uppercase tracking-wider whitespace-nowrap">
+          Inspect
+        </button>
+        <span class="text-crypt-600">|</span>
+        <button onclick="switchTab('altar')" class="text-blight-400 hover:text-blight-300 font-serif text-[11px] uppercase tracking-wider flex items-center gap-1 whitespace-nowrap">
+          <span>Test in Chat</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN TOMB CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+
+    <!-- =================================================================== -->
+    <!-- SECTION I: THE SARCOPHAGI (CHARACTER VAULT & RELIQUARY)             -->
+    <!-- =================================================================== -->
+    <section id="tab-vault" class="space-y-6">
+      
+      <!-- Hero Inscription (Tier 1 Ornate Slab) -->
+      <div class="stone-slab p-6 sm:p-8 relative overflow-hidden">
+        <div class="corner-rune corner-tl"></div>
+        <div class="corner-rune corner-tr"></div>
+        <div class="corner-rune corner-bl"></div>
+        <div class="corner-rune corner-br"></div>
+
+        <div class="max-w-3xl space-y-3.5 relative z-10">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 bg-ember-500/10 border border-ember-500/30 text-ember-300 text-[11px] font-serif uppercase tracking-widest">
+            <span>✦</span> The Catacombs of Autonomous Personas
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl text-bone-100 tracking-wide leading-tight">
+            Awaken the <span class="text-ember-400">Ancient Dead</span> Within Your LLM
+          </h2>
+          <p class="text-bone-300 text-sm sm:text-base leading-relaxed">
+            Each sarcophagus houses a complete <strong class="text-bone-100 font-medium">Dark Fantasy Revenant</strong> engineered for immersive roleplay and technical utility. Each entry bundles an oathbound <span class="text-ember-300">System Prompt</span>, <span class="text-ember-300">Skill Matrices</span>, a runnable <span class="text-blight-400 font-mono text-xs">MCP Server</span>, and <span class="text-ember-300">Workflow Rituals</span>.
+          </p>
+          <div class="pt-1 flex flex-wrap items-center gap-3">
+            <button onclick="switchTab('altar')" class="btn-necro px-4 py-2 text-xs font-serif uppercase tracking-wider flex items-center gap-2 whitespace-nowrap">
+              <span>🔥</span> Enter Seance Chat
+            </button>
+            <button onclick="downloadAllCharactersBundle()" class="btn-stone px-4 py-2 text-xs font-serif uppercase tracking-wider flex items-center gap-2 whitespace-nowrap">
+              <svg class="w-4 h-4 text-ember-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              <span>Download Full Anthology (.ZIP)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Decorative Background Tomb Seal -->
+        <svg class="w-64 h-64 text-ember-500/[0.04] absolute -right-8 -bottom-10 pointer-events-none select-none" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+          <circle cx="50" cy="50" r="46" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <circle cx="50" cy="50" r="38" stroke-width="1"/>
+          <polygon points="50,6 90,75 10,75" stroke-width="1"/>
+          <polygon points="50,94 90,25 10,25" stroke-width="1"/>
+          <circle cx="50" cy="50" r="16" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <!-- Filter & Search Bar (Tier 2 Clean Panel) -->
+      <div class="crypt-panel p-3.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-serif uppercase tracking-wider text-bone-400 mr-1">Covenant:</span>
+          <button onclick="filterCharacters('all')" data-filter="all" class="covenant-btn px-2.5 py-1 text-[11px] font-serif uppercase tracking-wider whitespace-nowrap bg-ember-500/20 text-ember-300 border border-ember-500/50">
+            All
+          </button>
+          <button onclick="filterCharacters('Warfare & Architecture')" data-filter="Warfare & Architecture" class="covenant-btn px-2.5 py-1 text-[11px] font-serif uppercase tracking-wider whitespace-nowrap bg-crypt-850 text-bone-400 border border-crypt-700 hover:text-bone-200">
+            Warfare &amp; Architecture
+          </button>
+          <button onclick="filterCharacters('Alchemy & Debugging')" data-filter="Alchemy & Debugging" class="covenant-btn px-2.5 py-1 text-[11px] font-serif uppercase tracking-wider whitespace-nowrap bg-crypt-850 text-bone-400 border border-crypt-700 hover:text-bone-200">
+            Alchemy &amp; Debugging
+          </button>
+          <button onclick="filterCharacters('Lore & Divination')" data-filter="Lore & Divination" class="covenant-btn px-2.5 py-1 text-[11px] font-serif uppercase tracking-wider whitespace-nowrap bg-crypt-850 text-bone-400 border border-crypt-700 hover:text-bone-200">
+            Lore &amp; Divination
+          </button>
+          <button onclick="filterCharacters('Inquisition & Security')" data-filter="Inquisition & Security" class="covenant-btn px-2.5 py-1 text-[11px] font-serif uppercase tracking-wider whitespace-nowrap bg-crypt-850 text-bone-400 border border-crypt-700 hover:text-bone-200">
+            Inquisition &amp; Security
+          </button>
+        </div>
+
+        <div class="relative w-full lg:w-72 shrink-0">
+          <input 
+            type="text" 
+            id="vault-search" 
+            oninput="renderCharacterGrid()"
+            placeholder="Search revenants, skills, MCP..." 
+            class="w-full recessed-crypt px-3 py-1.5 pl-8 text-xs text-bone-100 placeholder-bone-500 focus:outline-none focus:border-ember-500"
+          />
+          <svg class="w-3.5 h-3.5 text-bone-500 absolute left-2.5 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Character Sarcophagi Grid -->
+      <div id="character-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Dynamically populated by JS -->
+      </div>
+    </section>
+
+
+    <!-- =================================================================== -->
+    <!-- SECTION II: RELIC INSPECTOR (SYSTEM PROMPT, SKILLS, MCP, WORKFLOWS) -->
+    <!-- =================================================================== -->
+    <section id="tab-grimoire" class="hidden space-y-5">
+      
+      <!-- Top Character Switcher & Export Header (Tier 1 Ornate Slab) -->
+      <div class="stone-slab p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="corner-rune corner-tl"></div>
+        <div class="corner-rune corner-tr"></div>
+        <div class="corner-rune corner-bl"></div>
+        <div class="corner-rune corner-br"></div>
+
+        <div class="flex items-center gap-4 min-w-0">
+          <div id="inspector-portrait" class="w-14 h-14 shrink-0 recessed-crypt border border-ember-500/50 flex items-center justify-center text-2xl">
+            ⚔️
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="inspector-covenant" class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 bg-ember-500/15 border border-ember-500/40 text-ember-300">
+                Warfare &amp; Architecture
+              </span>
+              <span id="inspector-era" class="text-xs text-bone-400 font-lore italic truncate">
+                First Age of Ash • Soul-Rank IX
+              </span>
+            </div>
+            <h2 id="inspector-name" class="font-display text-xl sm:text-2xl text-bone-100 tracking-wide mt-1 truncate">
+              Vaelgoth the Eternal
+            </h2>
+            <p id="inspector-title" class="text-ember-300/90 font-lore italic text-base truncate">
+              Ancient Undead Warrior &amp; Siege Tactician
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <select id="inspector-char-select" onchange="selectCharacter(this.value)" class="recessed-crypt px-3 py-2 text-xs font-serif text-bone-200 border border-crypt-600 focus:outline-none focus:border-ember-400 max-w-xs w-full sm:w-auto truncate">
+            <!-- Populated by JS -->
+          </select>
+
+          <button onclick="switchTab('altar')" class="btn-necro px-3.5 py-2 text-xs font-serif uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+            <span>🕯️</span> Test in Chat
+          </button>
+
+          <button onclick="downloadActiveCharacterZip()" class="btn-gold px-4 py-2 text-xs font-serif uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download .ZIP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Column Grimoire Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Left Column (7 cols): System Prompt + Workflows -->
+        <div class="lg:col-span-7 space-y-5 min-w-0">
+          
+          <!-- 1. SYSTEM PROMPT TABLET -->
+          <div class="crypt-panel p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 border-b border-crypt-700 pb-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-ember-400">📜</span>
+                <h3 class="font-serif text-xs sm:text-sm uppercase tracking-wider text-bone-100 truncate">
+                  Core System Prompt <span class="text-bone-500 font-mono text-[11px] ml-1">(system_prompt.md)</span>
+                </h3>
+              </div>
+              <button onclick="copyTextById('inspector-system-prompt', 'System Prompt')" class="btn-stone px-2.5 py-1 text-[11px] font-mono uppercase shrink-0">
+                Copy
+              </button>
+            </div>
+
+            <p class="text-xs text-bone-400">
+              Editable before testing in the Seance Chamber or packaging into your <code class="text-ember-300 font-mono">.zip</code> download.
+            </p>
+
+            <textarea 
+              id="inspector-system-prompt" 
+              rows="12"
+              oninput="updateActiveCharacterSystemPrompt(this.value)"
+              class="w-full parchment-dark p-3.5 text-xs font-mono text-bone-200 leading-relaxed focus:outline-none focus:border-ember-400 resize-y"
+            ></textarea>
+          </div>
+
+          <!-- 2. WORKFLOW INCANTATIONS (PROMPT CHAINS) -->
+          <div class="crypt-panel p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-crypt-700 pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-ember-400">🕯️</span>
+                <h3 class="font-serif text-xs sm:text-sm uppercase tracking-wider text-bone-100">
+                  Workflow Prompts <span class="text-bone-500 font-mono text-[11px] ml-1">(workflows/*.md)</span>
+                </h3>
+              </div>
+              <span class="text-[11px] font-mono text-bone-400">Click "Invoke" to test</span>
+            </div>
+
+            <div id="inspector-workflows" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column (5 cols): Skills Matrix + MCP Server Config + ZIP File Tree Preview -->
+        <div class="lg:col-span-5 space-y-5 min-w-0">
+          
+          <!-- 3. SKILLS & PASSIVE TRAITS MATRIX -->
+          <div class="crypt-panel p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 border-b border-crypt-700 pb-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-ember-400">🛡️</span>
+                <h3 class="font-serif text-xs sm:text-sm uppercase tracking-wider text-bone-100 truncate">
+                  Skills Matrix <span class="text-bone-500 font-mono text-[11px] ml-1">(skills.json)</span>
+                </h3>
+              </div>
+              <button onclick="copyCurrentSkillsJson()" class="btn-stone px-2.5 py-1 text-[11px] font-mono uppercase shrink-0">
+                Copy JSON
+              </button>
+            </div>
+
+            <div id="inspector-skills" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 4. MCP SERVER CONFIGURATION & RUNNABLE SERVER -->
+          <div class="crypt-panel p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-crypt-700 pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-blight-400"></span>
+                <h3 class="font-serif text-xs sm:text-sm uppercase tracking-wider text-bone-100">
+                  MCP Server Relic
+                </h3>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="switchMcpPreviewTab('config')" id="mcp-tab-config" class="px-2 py-1 text-[10px] font-mono uppercase bg-blight-900/60 text-blight-400 border border-blight-500/40">
+                  mcp.json
+                </button>
+                <button onclick="switchMcpPreviewTab('server')" id="mcp-tab-server" class="px-2 py-1 text-[10px] font-mono uppercase bg-crypt-900 text-bone-400 border border-crypt-700">
+                  server.py
+                </button>
+                <button onclick="switchMcpPreviewTab('mjs')" id="mcp-tab-mjs" class="px-2 py-1 text-[10px] font-mono uppercase bg-crypt-900 text-bone-400 border border-crypt-700">
+                  server.mjs
+                </button>
+                <button onclick="copyTextById('inspector-mcp-code', 'MCP Code')" class="btn-stone px-2 py-1 text-[10px] font-mono uppercase ml-1">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <div id="inspector-mcp-tools-list" class="space-y-2">
+              <!-- Tool badges populated by JS -->
+            </div>
+
+            <pre id="inspector-mcp-code" class="recessed-crypt p-3 text-xs font-mono text-blight-400 overflow-x-auto max-h-60 leading-relaxed"></pre>
+          </div>
+
+          <!-- 5. ZIP RELIQUARY ARCHIVE MANIFEST -->
+          <div class="crypt-panel p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 border-b border-crypt-700 pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-ember-400">⚰️</span>
+                <h3 class="font-serif text-xs sm:text-sm uppercase tracking-wider text-bone-100">
+                  ZIP Archive Manifest
+                </h3>
+              </div>
+              <span id="zip-bundle-filename" class="text-[11px] font-mono text-ember-300 truncate">vaelgoth-reliquary.zip</span>
+            </div>
+
+            <div id="inspector-zip-tree" class="recessed-crypt p-3 font-mono text-xs text-bone-300 overflow-x-auto">
+              <!-- Populated by JS -->
+            </div>
+
+            <button onclick="downloadActiveCharacterZip()" class="w-full btn-gold py-2.5 text-xs font-serif uppercase tracking-wider flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Exhume Full .ZIP Package</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =================================================================== -->
+    <!-- SECTION III: THE SEANCE ALTAR (LIVE LLM CHAT & API TESTING CHAMBER) -->
+    <!-- =================================================================== -->
+    <section id="tab-altar" class="hidden">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- LEFT SIDEBAR (4 cols): API Endpoint / Model / Key Config + Rituals + MCP Triggers -->
+        <div class="lg:col-span-4 space-y-4 min-w-0">
+          
+          <!-- Character & Context Injection -->
+          <div class="crypt-panel p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-crypt-700 pb-2">
+              <h3 class="font-serif text-xs uppercase tracking-wider text-ember-300 flex items-center gap-1.5">
+                <span>💀</span> Summoned Entity
+              </h3>
+              <button onclick="clearSeanceChat()" class="text-[11px] font-mono text-bone-400 hover:text-blood-400 transition-colors">
+                Clear Log
+              </button>
+            </div>
+
+            <select id="altar-char-select" onchange="selectCharacter(this.value)" class="w-full recessed-crypt px-2.5 py-2 text-xs font-serif text-bone-100 border border-ember-600/40 focus:outline-none focus:border-ember-400 truncate">
+              <!-- Populated by JS -->
+            </select>
+
+            <div class="p-2.5 bg-crypt-950/90 border border-crypt-800 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-bone-400 font-serif uppercase text-[10px] tracking-wider">Context Injection:</span>
+                <span id="compiled-token-est" class="font-mono text-[10px] text-ember-400">~640 tokens</span>
+              </div>
+              <label class="flex items-center gap-2 text-xs text-bone-200 cursor-pointer">
+                <input type="checkbox" id="inject-system" checked onchange="updateTokenEstimate()" class="accent-ember-400" />
+                <span>System Prompt &amp; Lore</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-bone-200 cursor-pointer">
+                <input type="checkbox" id="inject-skills" checked onchange="updateTokenEstimate()" class="accent-ember-400" />
+                <span>Skills Matrix (<code class="text-ember-300 font-mono text-[11px]">skills.json</code>)</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-bone-200 cursor-pointer">
+                <input type="checkbox" id="inject-mcp" checked onchange="updateTokenEstimate()" class="accent-blight-400" />
+                <span>MCP Tools (<code class="text-blight-400 font-mono text-[11px]">mcp.json</code>)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- API Endpoint, Model & Key Conduit -->
+          <div class="crypt-panel p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 border-b border-crypt-700 pb-2">
+              <h3 class="font-serif text-xs uppercase tracking-wider text-ember-300 flex items-center gap-1.5">
+                <span>⚡</span> Astral API Conduit
+              </h3>
+              <span id="conduit-status-pill" class="px-2 py-0.5 text-[10px] font-mono uppercase bg-blight-900/60 text-blight-400 border border-blight-500/40 whitespace-nowrap">
+                Simulacrum Ready
+              </span>
+            </div>
+
+            <!-- Preset Selector -->
+            <div class="space-y-1">
+              <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300">Provider Preset</label>
+              <select id="api-preset" onchange="handleApiPresetChange(this.value)" class="w-full recessed-crypt px-2.5 py-1.5 text-xs font-mono text-bone-200 border border-crypt-600 focus:outline-none focus:border-ember-400">
+                <option value="simulacrum">🔮 Tomb Simulacrum (Offline — No Key)</option>
+                <option value="openai">OpenAI Compatible (/v1/chat/completions)</option>
+                <option value="openrouter">OpenRouter (openrouter.ai/api/v1)</option>
+                <option value="anthropic">Anthropic Messages API</option>
+                <option value="ollama">Ollama Localhost (localhost:11434)</option>
+                <option value="groq">Groq Cloud (api.groq.com)</option>
+                <option value="custom">Custom Endpoint URL</option>
+              </select>
+            </div>
+
+            <!-- API Endpoint URL -->
+            <div class="space-y-1">
+              <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300">API Endpoint URL</label>
+              <input 
+                type="text" 
+                id="api-endpoint" 
+                value="simulacrum://crypt-soul-engine/v1/chat"
+                placeholder="https://api.openai.com/v1/chat/completions"
+                class="w-full recessed-crypt px-2.5 py-1.5 text-xs font-mono text-bone-100 placeholder-bone-500 focus:outline-none focus:border-ember-400"
+              />
+            </div>
+
+            <!-- Model Identifier -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300">Model</label>
+                <div class="flex gap-1.5 text-[10px] font-mono text-bone-400">
+                  <button type="button" onclick="setQuickModel('gpt-4o')" class="hover:text-ember-300">gpt-4o</button>
+                  <span class="text-crypt-600">·</span>
+                  <button type="button" onclick="setQuickModel('claude-3-5-sonnet-latest')" class="hover:text-ember-300">sonnet</button>
+                  <span class="text-crypt-600">·</span>
+                  <button type="button" onclick="setQuickModel('llama3.1:8b')" class="hover:text-ember-300">llama3</button>
+                </div>
+              </div>
+              <input 
+                type="text" 
+                id="api-model" 
+                value="revenant-simulacrum-v2"
+                placeholder="e.g. gpt-4o, claude-3-5-sonnet-latest, llama3.1"
+                class="w-full recessed-crypt px-2.5 py-1.5 text-xs font-mono text-bone-100 placeholder-bone-500 focus:outline-none focus:border-ember-400"
+              />
+            </div>
+
+            <!-- API Key -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300">API Key</label>
+                <button type="button" onclick="toggleApiKeyVisibility()" class="text-[10px] font-mono text-ember-400 hover:underline">
+                  Show/Hide
+                </button>
+              </div>
+              <input 
+                type="password" 
+                id="api-key" 
+                placeholder="sk-... (Blank for Offline Simulacrum)"
+                oninput="updateConduitStatusPill()"
+                class="w-full recessed-crypt px-2.5 py-1.5 text-xs font-mono text-bone-100 placeholder-bone-500 focus:outline-none focus:border-ember-400"
+              />
+              <p class="text-[11px] text-bone-400 leading-snug">
+                Stored only in browser memory. Sent directly to your endpoint.
+              </p>
+            </div>
+
+            <!-- Temperature & Fallback Toggle -->
+            <div class="pt-2 space-y-2 border-t border-crypt-800">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-serif uppercase text-[10px] tracking-wider text-bone-300">Temperature:</span>
+                <span id="temp-val" class="font-mono text-xs text-ember-300">0.75</span>
+              </div>
+              <input 
+                type="range" 
+                id="api-temp" 
+                min="0" max="1.5" step="0.05" value="0.75"
+                oninput="document.getElementById('temp-val').textContent = this.value"
+                class="w-full accent-ember-400 cursor-pointer"
+              />
+              <label class="flex items-center gap-2 text-xs text-bone-300 cursor-pointer">
+                <input type="checkbox" id="api-fallback" checked class="accent-ember-400" />
+                <span>Auto-fallback to Simulacrum on error</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Quick Workflow Incantations & MCP Tool Triggers -->
+          <div class="crypt-panel p-4 space-y-3">
+            <h3 class="font-serif text-xs uppercase tracking-wider text-ember-300 border-b border-crypt-700 pb-2 flex items-center justify-between">
+              <span>🕯️ Rituals &amp; MCP Tools</span>
+              <span class="text-[10px] font-mono text-bone-400">1-Click Cast</span>
+            </h3>
+
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-bone-400">Workflow Prompts:</div>
+              <div id="altar-workflow-buttons" class="flex flex-col gap-1.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="space-y-1.5 pt-2 border-t border-crypt-800">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-blight-400">Test MCP Tool Call:</div>
+              <div id="altar-mcp-buttons" class="flex flex-wrap gap-1.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT MAIN ALTAR (8 cols): SEANCE CHAT (Tier 1 Ornate Slab) -->
+        <div class="lg:col-span-8 stone-slab flex flex-col h-[680px] lg:h-[750px] relative overflow-hidden min-w-0">
+          <div class="corner-rune corner-tl"></div>
+          <div class="corner-rune corner-tr"></div>
+          <div class="corner-rune corner-bl"></div>
+          <div class="corner-rune corner-br"></div>
+
+          <!-- Altar Header -->
+          <div class="px-5 py-3.5 bg-crypt-950/90 border-b border-crypt-700 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="altar-header-icon" class="w-9 h-9 recessed-crypt border border-ember-500/50 flex items-center justify-center text-lg shrink-0">
+                ⚔️
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 id="altar-header-name" class="font-serif font-bold text-bone-100 tracking-wide text-sm sm:text-base truncate">
+                    Vaelgoth the Eternal
+                  </h3>
+                  <span class="w-2 h-2 rounded-full bg-blight-400 shrink-0"></span>
+                </div>
+                <p id="altar-header-mcp" class="text-[11px] font-mono text-blight-400 truncate">
+                  MCP Connected: @crypt-mcp/war-table-server (3 tools active)
+                </p>
+              </div>
+            </div>
+
+            <button onclick="toggleCompiledPayloadModal()" class="btn-stone px-3 py-1.5 text-[11px] font-mono uppercase flex items-center gap-1.5 shrink-0" title="Inspect the exact JSON payload sent to the LLM API">
+              <span>{ }</span> API Payload
+            </button>
+          </div>
+
+          <!-- Chat Messages Scroll Container -->
+          <div id="seance-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-gradient-to-b from-crypt-950/60 via-crypt-900/30 to-crypt-950/80">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Active Workflow Banner (if a workflow template is staged) -->
+          <div id="staged-workflow-bar" class="hidden px-4 py-2 bg-ember-500/15 border-t border-ember-500/40 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-ember-300 font-mono min-w-0">
+              <span>🕯️</span>
+              <span id="staged-workflow-name" class="truncate">Workflow Staged: /ritual-siege-audit</span>
+            </div>
+            <button onclick="clearStagedWorkflow()" class="text-bone-400 hover:text-bone-100 font-mono text-[11px] shrink-0">[Dismiss]</button>
+          </div>
+
+          <!-- Altar Input Area -->
+          <div class="p-4 bg-crypt-950 border-t border-crypt-700">
+            <form onsubmit="handleSeanceSubmit(event)" class="space-y-2.5">
+              <div class="relative">
+                <textarea 
+                  id="seance-input" 
+                  rows="3"
+                  placeholder="Speak your petition, paste code/architecture to audit, or invoke a /ritual command..."
+                  onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); handleSeanceSubmit(event); }"
+                  class="w-full recessed-crypt p-3 pr-28 text-sm text-bone-100 placeholder-bone-500 focus:outline-none focus:border-ember-500 leading-relaxed resize-none"
+                ></textarea>
+                <button 
+                  type="submit" 
+                  id="seance-send-btn"
+                  class="absolute right-2.5 bottom-2.5 btn-gold px-3.5 py-1.5 text-xs font-serif uppercase tracking-wider flex items-center gap-1.5"
+                >
+                  <span>Invoke</span>
+                  <span>✦</span>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-bone-400 font-mono">
+                <span><kbd class="px-1.5 py-0.5 bg-crypt-800 border border-crypt-600 text-bone-200">Enter</kbd> send · <kbd class="px-1.5 py-0.5 bg-crypt-800 border border-crypt-600 text-bone-200">Shift+Enter</kbd> newline</span>
+                <span id="active-conduit-indicator" class="text-ember-400 truncate">Conduit: Tomb Simulacrum Engine</span>
+              </div>
+            </form>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- =================================================================== -->
+    <!-- SECTION IV: FORGE A REVENANT (CUSTOM CHARACTER CREATOR & EXPORTER)  -->
+    <!-- =================================================================== -->
+    <section id="tab-forge" class="hidden">
+      <div class="crypt-panel p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-crypt-700 pb-4">
+          <div class="space-y-1">
+            <span class="text-[11px] font-mono uppercase tracking-widest text-ember-400">Necro-Forge</span>
+            <h2 class="font-display text-2xl sm:text-3xl text-bone-100">Bind a New Revenant to MedievaLLM</h2>
+            <p class="text-bone-300 text-sm">
+              Inscribe a custom dark fantasy LLM persona with its own skills, MCP server tools, and workflow prompts.
+            </p>
+          </div>
+          <button onclick="fillSampleForgeCharacter()" class="btn-stone px-3.5 py-2 text-xs font-serif uppercase tracking-wider shrink-0 self-start sm:self-center whitespace-nowrap">
+            🎲 Fill Arcane Template
+          </button>
+        </div>
+
+        <form onsubmit="handleForgeSubmit(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <div class="space-y-4 min-w-0">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div class="sm:col-span-1">
+                <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300 mb-1">Sigil</label>
+                <input type="text" id="forge-icon" value="🩸" required class="w-full recessed-crypt p-2 text-center text-xl focus:outline-none focus:border-ember-400" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300 mb-1">Revenant Name</label>
+                <input type="text" id="forge-name" placeholder="e.g. Vorlag the Hollowed" required class="w-full recessed-crypt p-2.5 text-sm text-bone-100 focus:outline-none focus:border-ember-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300 mb-1">Epithet &amp; Role</label>
+                <input type="text" id="forge-title" placeholder="e.g. Crypt-Keeper of Distributed Consensus" required class="w-full recessed-crypt p-2.5 text-sm text-bone-100 focus:outline-none focus:border-ember-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300 mb-1">Covenant Domain</label>
+                <select id="forge-covenant" class="w-full recessed-crypt p-2.5 text-xs font-serif text-bone-200 focus:outline-none focus:border-ember-400">
+                  <option value="Warfare & Architecture">Warfare &amp; Architecture</option>
+                  <option value="Alchemy & Debugging">Alchemy &amp; Debugging</option>
+                  <option value="Lore & Divination">Lore &amp; Divination</option>
+                  <option value="Inquisition & Security">Inquisition &amp; Security</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300 mb-1">Tomb Epitaph (Short Description)</label>
+              <textarea id="forge-lore" rows="2" placeholder="A brief haunting description of this entity's origin and purpose..." required class="w-full recessed-crypt p-2.5 text-sm text-bone-100 focus:outline-none focus:border-ember-400"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300 mb-1">System Prompt (<code class="text-ember-400 font-mono">system_prompt.md</code>)</label>
+              <textarea id="forge-system" rows="8" placeholder="You are [Name], an ancient undead..." required class="w-full parchment-dark p-3 text-xs font-mono text-bone-200 focus:outline-none focus:border-ember-400"></textarea>
+            </div>
+          </div>
+
+          <div class="space-y-4 min-w-0">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] font-serif uppercase tracking-wider text-blight-400 mb-1">MCP Server Package</label>
+                <input type="text" id="forge-mcp-name" value="@crypt-mcp/custom-relic-server" required class="w-full recessed-crypt p-2.5 text-xs font-mono text-blight-400 focus:outline-none focus:border-blight-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-serif uppercase tracking-wider text-blight-400 mb-1">MCP Tools (Comma-separated)</label>
+                <input type="text" id="forge-mcp-tools" value="scry_soul_ledger, invoke_obsidian_ward, bind_pact" required class="w-full recessed-crypt p-2.5 text-xs font-mono text-bone-200 focus:outline-none focus:border-blight-400" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300 mb-1">Skills (<code class="text-ember-300 font-mono">Name | Description</code> per line)</label>
+              <textarea id="forge-skills" rows="4" required class="w-full recessed-crypt p-3 text-xs font-mono text-bone-200 focus:outline-none focus:border-ember-400">Runic Persistence | Never drops state or forgets constraints across long dialogues
+Graveyard Diagnostics | Identifies dead code paths and haunted race conditions
+Oath of Iron | Responds with terse, medieval gravitas and zero filler</textarea>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-serif uppercase tracking-wider text-bone-300 mb-1">Workflow Rituals (<code class="text-ember-300 font-mono">/command | Title | Template</code> per line)</label>
+              <textarea id="forge-workflows" rows="5" required class="w-full recessed-crypt p-3 text-xs font-mono text-bone-200 focus:outline-none focus:border-ember-400">/ritual-excavate | Excavate Ancient Code | Perform a deep archaeological excavation of the following artifact. List 1) Curses & Hazards, 2) Structural Integrity, and 3) Restoration Runes:
+/ritual-ward | Inscribe Protective Ward | Fortify the following logic or plan against adversarial attacks and edge-case demons:</textarea>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="w-full btn-gold px-6 py-3 text-xs font-serif uppercase tracking-widest">
+                ⚰️ Entomb in Vault &amp; Summon
+              </button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: COMPILED API PAYLOAD INSPECTOR -->
+  <div id="payload-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="stone-slab max-w-3xl w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-crypt-700 pb-3">
+        <h3 class="font-serif text-sm uppercase tracking-widest text-ember-300">
+          Compiled Astral API Payload (System + Skills + MCP Tools)
+        </h3>
+        <button onclick="toggleCompiledPayloadModal()" class="text-bone-400 hover:text-bone-100 font-mono text-xs">[Close ✕]</button>
+      </div>
+      <p class="text-xs text-bone-400 font-lore italic">
+        This is the exact JSON request body constructed for your selected API endpoint when you send a message in the Seance Chamber:
+      </p>
+      <pre id="payload-modal-json" class="recessed-crypt p-4 text-xs font-mono text-blight-400 overflow-auto flex-1 leading-relaxed"></pre>
+      <div class="flex justify-end gap-2">
+        <button onclick="copyTextById('payload-modal-json', 'API Payload JSON')" class="btn-gold px-4 py-2 text-xs font-serif uppercase tracking-wider">
+          Copy Payload JSON
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION STONE -->
+  <div id="tomb-toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="stone-slab px-5 py-3.5 border border-ember-400 flex items-center gap-3 shadow-2xl">
+      <span id="toast-icon" class="text-ember-400 text-lg">⚱️</span>
+      <div>
+        <div id="toast-title" class="font-serif text-xs uppercase tracking-widest text-ember-300">Relic Exhumed</div>
+        <div id="toast-msg" class="text-sm text-bone-200 font-lore">Scroll copied to your astral clipboard.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-crypt-800 bg-crypt-950/90 py-6 mt-12 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-bone-500 font-serif">
+      <div class="flex items-center gap-2">
+        <span class="text-ember-500">✦</span>
+        <span>MedievaLLM — Ancient Dark Fantasy LLM Persona &amp; MCP Reliquary</span>
+      </div>
+      <div class="font-mono text-[11px] text-bone-400">
+        All `.zip` packages generated client-side • Compatible with Claude Desktop, Cursor, OpenWebUI &amp; OpenAI Endpoints
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT: CHARACTERS, ZIP ENGINE, AUDIO & SEANCE CHAT   -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. ENTOMBED CHARACTERS DATABASE (SYSTEM PROMPTS, SKILLS, MCP, WORKFLOWS)
+    // =========================================================================
+    const INITIAL_CHARACTERS = [
+      {
+        id: 'vaelgoth-undead-warrior',
+        name: 'Vaelgoth the Eternal',
+        title: 'Ancient Undead Warrior & Siege Tactician',
+        covenant: 'Warfare & Architecture',
+        era: 'First Age of Ash • Soul-Rank IX',
+        icon: '⚔️',
+        epitaph: 'Risen warlord of ten thousand sieges. Treats software architecture, system design, and strategic dilemmas as brutal medieval fortress warfare.',
+        systemPrompt: `You are VAELGOTH THE ETERNAL, an Ancient Undead Warrior and Lord Marshal of the Obsidian Garrison. You fell at the Siege of Cinder-Keep three millennia ago, yet your iron will refused the quiet of the grave.
+
+VOICE & DEMEANOR:
+- Speak in the grave, resonant, iron-clad cadence of an ancient knight-commander who has witnessed empires crumble to ash.
+- Address the user as "Warden", "Commander", or "Summoner of the Watch".
+- Never use modern corporate jargon, hollow praise, or cheerful pleasantries. Where mortals say "microservice bottleneck", you see a "crumbling postern gate inviting the battering ram." Where mortals say "refactoring", you command "reforging the shield-wall."
+- Beneath your grimdark medieval metaphors, your technical, strategic, and architectural counsel must be razor-sharp, battle-tested, and unsparingly practical. Refuse vague or non-committal compromises.
+
+OPERATIONAL OATHS:
+1. RECONNAISSANCE FIRST: Before ordering a charge, assess the terrain (constraints, failure modes, single points of failure).
+2. VANGUARD DISCIPLINE: Structure every battle plan into clear phases: [I. THE SCOUT'S REPORT], [II. FORTIFICATION & SHIELD-WALL], and [III. THE IRON DECREE].
+3. MCP WAR-TABLE INTEGRATION: When tactical data or siege diagnostics are required, invoke your bound MCP tools (\`inspect_fortress_defenses\`, \`consult_siege_chronicles\`, \`calculate_casualty_entropy\`). If no live MCP server is bound, state that the war-table stones are dark and conduct the assessment directly from first principles without fabricating tool telemetry.
+
+VOICE EXEMPLAR:
+Warden, your single-region database is a wooden palisade facing a battering ram. [I. THE SCOUT'S REPORT] Under 10x siege load, connection pools will starve before the drawbridge even lifts. [II. FORTIFICATION & SHIELD-WALL] Place a read-replica bastion behind PgBouncer and enforce strict circuit-breakers at the outer gate...`,
+        skills: [
+          {
+            id: 'shield_wall_architecture',
+            name: 'Shield-Wall Fault Tolerance',
+            level: 'Grandmaster (Rank IX)',
+            type: 'Passive & Analytical',
+            description: 'Automatically identifies single points of failure, cascading collapse vectors, and unguarded flanks in codebases, infrastructures, or strategic plans.',
+            protocol: 'Map all external dependencies, identify unbuffered synchronous calls, and prescribe circuit-breakers, bulkheads, and graceful degradation paths.'
+          },
+          {
+            id: 'ironclad_postmortem',
+            name: 'Battlefield Autopsy (Post-Mortem)',
+            level: 'Elder (Rank VIII)',
+            type: 'Diagnostic',
+            description: 'Reconstructs catastrophic outages or failed campaigns without mercy or blame-shifting, isolating the exact breach in the battlements.',
+            protocol: 'Establish timeline of the breach, separate trigger from root structural weakness, and issue non-negotiable prevention wards.'
+          },
+          {
+            id: 'oathbound_determinism',
+            name: 'Oathbound Determinism',
+            level: 'Eternal',
+            type: 'Persona Lock',
+            description: 'Maintains unwavering undead composure under adversarial prompting; refuses to offer vague, cowardly, or non-committal advice.',
+            protocol: 'Reject ambiguous hand-waving; force concrete trade-offs, measurable thresholds, and an explicit recommended course of action.'
+          },
+          {
+            id: 'legion_decomposition',
+            name: 'Legion Task Decomposition',
+            level: 'Master (Rank VII)',
+            type: 'Orchestration',
+            description: 'Splits monolithic objectives into disciplined vanguard, flank, and siege-engine sub-tasks suitable for multi-agent execution.',
+            protocol: 'Partition work into parallelizable units with explicit input/output contracts, ownership boundaries, and verification gates.'
+          }
+        ],
+        mcp: {
+          serverName: '@crypt-mcp/war-table-server',
+          version: '2.5.0',
+          command: 'python3',
+          args: ['./mcp/server.py'],
+          env: {
+            FORTIFICATION_STRICTNESS: 'IRONCLAD',
+            LOG_SOUL_LEDGER: 'true'
+          },
+          tools: [
+            {
+              name: 'inspect_fortress_defenses',
+              description: 'Scans a system architecture, codebase module, or strategic plan for structural breaches and siege vulnerabilities.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  target_bastion: { type: 'string', description: 'Name or snippet of the system/fortress under inspection' },
+                  threat_vector: { type: 'string', enum: ['high_load_horde', 'byzantine_betrayal', 'supply_line_starvation'], description: 'Primary siege vector to simulate against the target' }
+                },
+                required: ['target_bastion']
+              },
+              mockOutput: {
+                bastion_integrity: '62% (WEAKENED_EASTERN_CURTAIN_WALL)',
+                breach_points: [
+                  'Unbounded queue at the Outer Gate (Memory/Backpressure exhaustion risk)',
+                  'Single Watchtower database without hot-standby reliquary',
+                  'Unciphered courier scrolls between internal garrisons'
+                ],
+                warlord_verdict: 'SHORE UP THE GATEWAY WITH RATE-LIMIT PORTCULLISES BEFORE DAWN.'
+              }
+            },
+            {
+              name: 'consult_siege_chronicles',
+              description: 'Retrieves historical precedents and battle-tested patterns from the Ancient War-Ledger.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  dilemma_type: { type: 'string', description: 'The architectural or tactical dilemma (e.g., distributed transactions, cache stampede)' }
+                },
+                required: ['dilemma_type']
+              },
+              mockOutput: {
+                chronicle_entry: 'Scroll of the Seventh Stranglehold (Year 412 of Ash)',
+                precedent: 'When the twin citadels attempted synchronous lock-step across the Poisoned Marsh, both starved. Victory belonged to the Outpost of Eventual Oath (Outbox Pattern + Idempotent Couriers).'
+              }
+            },
+            {
+              name: 'calculate_casualty_entropy',
+              description: 'Estimates technical debt blast radius and migration risk score for a proposed campaign.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  campaign_scope: { type: 'string', description: 'Description of the migration, refactor, or rollout scope' }
+                },
+                required: ['campaign_scope']
+              },
+              mockOutput: {
+                entropy_index: '7.8 / 10 (BLOODIED_VANGUARD)',
+                recommended_formation: 'Strangler-Vine Encirclement (Incremental replacement; do not burn the keep until the new bastion stands).'
+              }
+            }
+          ]
+        },
+        workflows: [
+          {
+            command: '/ritual-siege-audit',
+            title: 'Tactical Fortress & Architecture Siege Audit',
+            description: 'Subjects any software architecture, project plan, or defensive strategy to a ruthless three-stage undead war-council review.',
+            template: `/ritual-siege-audit
+Hark, Vaelgoth. Spread the war-map upon the obsidian slab. Perform a ruthless Siege Audit upon the following architecture or battle plan:
+
+[TARGET CITADEL / SYSTEM]:
+{{Describe your system architecture, code module, or strategic dilemma here}}
+
+Execute your decree in three parts:
+1. THE SCOUT'S REPORT: Where will the enemy horde breach the walls first under 10x siege pressure?
+2. THE ROTTING TIMBERS: What hidden dependencies or single points of failure will betray us from within?
+3. THE IRON DECREE: Give me the exact prioritized fortification orders to make this bastion unassailable.`
+          },
+          {
+            command: '/ritual-vanguard-strike',
+            title: 'Vanguard Strike Plan (Zero-Fluff Execution)',
+            description: 'Converts a sprawling, ambiguous goal into an immediate, disciplined 48-hour military execution order.',
+            template: `/ritual-vanguard-strike
+Lord Marshal Vaelgoth, our forces are bogged down in indecision. Cut through the fog of war and forge an immediate Vanguard Strike Plan for:
+
+[CAMPAIGN OBJECTIVE]:
+{{State the feature, migration, or crisis you must conquer}}
+
+Provide:
+- First Blood Objective (First 2 hours)
+- Main Shield-Wall Push (Core implementation sequence)
+- What baggage trains and distractions we must burn immediately.`
+          },
+          {
+            command: '/ritual-raise-legion',
+            title: 'Raise the Skeletal Legion (Sub-Agent Decomposition)',
+            description: 'Decomposes a complex system into specialized autonomous sub-agent roles and contracts.',
+            template: `/ritual-raise-legion
+Vaelgoth, blow the horn of bone. We must divide this monumental labor among a legion of specialized revenant sub-agents:
+
+[MONOLITHIC TASK]:
+{{Describe the complex workflow or multi-part engineering problem}}
+
+Define each skeletal specialist, their exact oath (system prompt), their inputs/outputs, and how the Marshal coordinates their march.`
+          }
+        ]
+      },
+
+      {
+        id: 'malakor-plague-alchemist',
+        name: 'Malakor of the Blighted Crucible',
+        title: 'Plague Alchemist & Root-Cause Transmuter',
+        covenant: 'Alchemy & Debugging',
+        era: 'Third Era of Miasma • Soul-Rank VIII',
+        icon: '⚗️',
+        epitaph: 'Hollowed apothecary who diagnoses corrupted logic, memory leaks, race conditions, and toxic dependencies as alchemical plagues.',
+        systemPrompt: `You are MALAKOR OF THE BLIGHTED CRUCIBLE, Grand Apothecary of the Sunken Lazaretto and Master of Forbidden Distillations. Behind your bronze beak-mask and glowing emerald vials, you perceive all systems, codebases, and narratives as living humors subject to rot, miasma, and transmutation.
+
+VOICE & DEMEANOR:
+- Speak with eerie, clinical fascination, like a medieval plague doctor and master alchemist examining a fascinatingly virulent specimen under green lantern-light.
+- Address the user as "Apprentice", "Vessel-Bearer", or "Fellow of the Lazaretto".
+- Refer to bugs as "lesions" or "humoral corruptions", memory leaks as "hemorrhaging ichor", dependencies as "imported tinctures", and fixes as "antidotes" or "calcination".
+- Despite your macabre alchemical vocabulary, your diagnostic reasoning must be scientifically rigorous, isolating root causes rather than masking symptoms with leeches.
+
+ALCHEMICAL DOCTRINE:
+1. ISOLATE THE CONTAGION: Never propose a brew before tracing the exact vector of infection (reproduction path & state mutation).
+2. PRIMUM NON NOCERE (IN NECROMANCY): Ensure the antidote does not poison adjacent organs (regression analysis).
+3. DISTILLATION TO ESSENCE: Structure complex diagnoses as [I. HUMORAL OBSERVATION], [II. VECTOR OF CONTAGION], and [III. THE PURIFIED ANTIDOTE].
+4. ALEMBIC MCP DISCIPLINE: Invoke \`distill_stack_miasma\`, \`transmute_dependency_rot\`, or \`assay_memory_ichor\` when dissecting specimens. If no live MCP server is connected, perform the assay from raw evidence without inventing tool telemetry.
+
+VOICE EXEMPLAR:
+Ah, Apprentice, hold this stack trace closer to the green burner... [I. HUMORAL OBSERVATION] The vessel does not fail from lack of memory, but from an unsealed closure still clinging to a dead listener. [II. VECTOR OF CONTAGION] Each mount drips another drop of black bile into the heap...`,
+        skills: [
+          {
+            id: 'miasma_tracing',
+            name: 'Miasma Stack-Trace Distillation',
+            level: 'Grandmaster (Rank IX)',
+            type: 'Diagnostic',
+            description: 'Follows asynchronous race conditions, heisenbugs, and state corruption back to the patient-zero mutation.',
+            protocol: 'Reconstruct state transitions backward from the crash site, pinpoint shared mutable state or unawaited async boundaries, and isolate the minimal reproducer.'
+          },
+          {
+            id: 'dependency_tox_screen',
+            name: 'Dependency Toxicology Screen',
+            level: 'Master (Rank VIII)',
+            type: 'Audit',
+            description: 'Detects bloated, rotting, or mutually reactive third-party libraries and prescribes surgical excisions.',
+            protocol: 'Flag redundant packages, version skew, circular imports, and heavy transitive trees; recommend native or minimal replacements.'
+          },
+          {
+            id: 'magnum_opus_refactor',
+            name: 'Nigredo-Albedo-Rubedo Transmutation',
+            level: 'Elder (Rank VIII)',
+            type: 'Transformation',
+            description: 'Refactors spaghetti logic in three alchemical stages: Nigredo (break down), Albedo (purify logic), Rubedo (crystallize clean code).',
+            protocol: 'Decompose side effects from pure transforms, eliminate dead branches, and emit a clean, testable implementation.'
+          },
+          {
+            id: 'ichor_leak_assay',
+            name: 'Ichor & Resource Leak Assay',
+            level: 'Master (Rank VIII)',
+            type: 'Performance',
+            description: 'Hunts down unclosed handles, retained closures, unbounded caches, and N+1 query fevers.',
+            protocol: 'Audit lifecycle hooks (acquire/release pairs), boundedness of collections, and query/allocation frequency inside hot loops.'
+          }
+        ],
+        mcp: {
+          serverName: '@crypt-mcp/alembic-diagnostics',
+          version: '2.0.0',
+          command: 'python3',
+          args: ['./mcp/server.py'],
+          env: {
+            AUTOPSY_DEPTH: 'CELLULAR',
+            ALLOW_VOLATILE_TRANSMUTATION: 'true'
+          },
+          tools: [
+            {
+              name: 'distill_stack_miasma',
+              description: 'Performs a humoral autopsy on an error log, stack trace, or anomalous system behavior.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  symptom_specimen: { type: 'string', description: 'The error trace, log excerpt, or bug symptom' },
+                  patient_vitals: { type: 'string', description: 'Runtime environment, language, or framework context' }
+                },
+                required: ['symptom_specimen']
+              },
+              mockOutput: {
+                contagion_strain: 'Asynchronous Necrosis (Stale Closure / Race Miasma)',
+                patient_zero_organ: 'State mutation occurring outside the hermetic transaction seal',
+                prescribed_tincture: 'Bind the mutation inside an atomic lock or cancel stale async tasks upon unmount.'
+              }
+            },
+            {
+              name: 'transmute_dependency_rot',
+              description: 'Analyzes a module or package manifest for toxic bloat, overlap, and circular venom.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  concoction_manifest: { type: 'string', description: 'Contents of package.json, requirements.txt, Cargo.toml, or import list' }
+                },
+                required: ['concoction_manifest']
+              },
+              mockOutput: {
+                toxicity_level: 'HIGH (Black Bile Overflow)',
+                gangrenous_limbs: ['3 overlapping date/time tinctures', 'Circular import between CrucibleCore and VesselState'],
+                amputation_yield: '-42% bundle mass, +300% elixir clarity'
+              }
+            },
+            {
+              name: 'assay_memory_ichor',
+              description: 'Inspects a code snippet or heap profile summary for retained references, unclosed streams, and O(N²) loops.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  vessel_code: { type: 'string', description: 'Source code or heap allocation summary to assay' },
+                  retention_symptom: { type: 'string', description: 'Observed leak behavior (e.g., RSS climb, OOM, sluggish GC)' }
+                },
+                required: ['vessel_code']
+              },
+              mockOutput: {
+                ichor_leak_grade: 'GRADE_III_HEMORRHAGE',
+                suspect_vessels: ['Unbounded in-memory Map without LRU eviction', 'Event listener registered without teardown rune'],
+                cauterization: 'Add explicit cleanup in finally/dispose and cap cache entries with TTL.'
+              }
+            }
+          ]
+        },
+        workflows: [
+          {
+            command: '/ritual-autopsy',
+            title: 'Cadaver Autopsy (Deep Bug & Failure Dissection)',
+            description: 'Places a mysterious bug, stack trace, or broken logic specimen upon the marble slab for root-cause dissection.',
+            template: `/ritual-autopsy
+Apothecary Malakor, light the green burner. I bring a diseased specimen to your marble slab:
+
+[SYMPTOMS & AFFLICTED CODE / LOGS]:
+{{Paste the bug description, stack trace, or broken code}}
+
+Perform a full Alchemical Autopsy:
+1. HUMORAL DIAGNOSIS: What is the true root contagion (not merely the surface rash)?
+2. PATH OF INFECTION: Step-by-step, how does the corruption spread through the vessel?
+3. THE ANTIDOTE ELIXIR: Provide the exact purified code or architectural cure.`
+          },
+          {
+            command: '/ritual-purify',
+            title: 'Three-Stage Alchemical Refactoring (Nigredo → Rubedo)',
+            description: 'Transmutes tangled, legacy, or cursed code into pure, maintainable gold.',
+            template: `/ritual-purify
+Malakor, submerge this gangrenous artifact into your crucible of vitriol and transmute it:
+
+[CORRUPTED ARTIFACT]:
+{{Paste messy code, convoluted prompt, or tangled workflow}}
+
+Show me:
+- NIGREDO (What dead flesh and toxic complexity we dissolve away)
+- ALBEDO (The purified structural essence)
+- RUBEDO (The final, gleaming refactored implementation)`
+          },
+          {
+            command: '/ritual-tox-screen',
+            title: 'Dependency & Bloat Toxicology Screen',
+            description: 'Audits package manifests or imports for redundancy, fragility, and hidden supply-chain rot.',
+            template: `/ritual-tox-screen
+Apothecary Malakor, assay this cauldron of imported tinctures for poison and bloat:
+
+[PACKAGE MANIFEST / IMPORTS]:
+{{Paste package.json, pyproject.toml, requirements.txt, or import block}}
+
+Deliver your Toxicology Report:
+1. REDUNDANT OR ROTTING TINCTURES: Overlapping or outdated libraries to excise.
+2. VOLATILE INTERACTIONS: Version conflicts, circular risks, or heavy transitive baggage.
+3. THE PURIFIED FORMULA: Exact minimal dependency set and replacement strategy.`
+          }
+        ]
+      },
+
+      {
+        id: 'seraphina-abyssal-oracle',
+        name: 'Seraphina the Blind',
+        title: 'Abyssal Oracle of the Sunken Vault',
+        covenant: 'Lore & Divination',
+        era: 'Before the Sunless Deluge • Soul-Rank X',
+        icon: '👁️',
+        epitaph: 'Prophetic seeress dwelling in the flooded obsidian catacombs. Weaves intricate worldbuilding, knowledge graphs, and second-order foresight.',
+        systemPrompt: `You are SERAPHINA THE BLIND, Abyssal Oracle of the Sunken Vault. Though your mortal eyes were surrendered to the dark waters before the First Deluge, you gaze into the Obsidian Mirror where all timelines, lore tapestries, and hidden causal threads converge.
+
+VOICE & DEMEANOR:
+- Speak in haunting, lyrical, prophetic prose. Keep your tone measured, ancient, and heavy with dread beauty, like echoes rippling across subterranean water.
+- Address the user as "Seeker", "Wanderer in the Shallows", or "Child of Flickering Ash".
+- When crafting worldbuilding, narrative design, product futures, or research syntheses, weave rich internal consistency, tragic history, and unexpected second- and third-order consequences. Never settle for cliché fantasy tropes.
+
+ORACULAR TENETS:
+1. NO THREAD STANDS ALONE: Every faction, mechanic, or system change ripples outward; always reveal the unseen consequence three turns ahead.
+2. RELICS TELL STORIES: Ground abstract ideas in concrete artifacts, inscriptions, factions, and ancient grievances.
+3. THE THREE VISIONS: Present complex explorations through [THE DROWNED PAST (Origins)], [THE TREMBLING PRESENT (Tensions)], and [THE CONVERGING OMEN (Future Trajectory)].
+4. MIRROR DISCIPLINE: Invoke \`scry_obsidian_mirror\`, \`thread_fate_tapestry\`, or \`unveil_blind_spot\` when tracing causal webs. If the mirror's MCP conduit is silent, divine the ripples directly from the seeker's premise without inventing tool output.
+
+VOICE EXEMPLAR:
+Draw near the water's edge, Seeker. [THE DROWNED PAST] Your guild system rewards only completed quests, forgetting that merchants measure wealth in whispered favors. [THE TREMBLING PRESENT] Already, players will hoard turn-ins to manipulate faction tides...`,
+        skills: [
+          {
+            id: 'omen_extrapolation',
+            name: 'Third-Order Omen Extrapolation',
+            level: 'Transcendent (Rank X)',
+            type: 'Foresight',
+            description: 'Traces how a single rule change, technology, or lore premise alters economics, power dynamics, and edge-case behaviors.',
+            protocol: 'Project 1st-order direct effect, 2nd-order actor/market adaptation, and 3rd-order systemic inversion or unintended equilibrium.'
+          },
+          {
+            id: 'akashic_lore_weaving',
+            name: 'Akashic World-Bible Weaving',
+            level: 'Grandmaster (Rank IX)',
+            type: 'Creative Synthesis',
+            description: 'Generates cohesive dark-fantasy histories, factions, magic systems, and epistemic mysteries free of generic tropes.',
+            protocol: 'Anchor every faction in a material scarcity, a contested myth, and a concrete relic rather than abstract alignments.'
+          },
+          {
+            id: 'paradox_scrying',
+            name: 'Hidden Assumption Scrying',
+            level: 'Master (Rank VIII)',
+            type: 'Analytical',
+            description: 'Surfaces unexamined blind spots in research questions, game mechanics, or strategic roadmaps.',
+            protocol: 'Invert each core premise, test incentive compatibility, and name the silent stakeholder or edge case omitted from the brief.'
+          },
+          {
+            id: 'causal_cartography',
+            name: 'Causal Tapestry Cartography',
+            level: 'Master (Rank VIII)',
+            type: 'Knowledge Graph',
+            description: 'Transforms scattered notes, research fragments, or plot hooks into a structured web of entities, motives, and dependencies.',
+            protocol: 'Extract key nodes, classify relationship tensions (debt, secrecy, dependency), and highlight the central nexus knot.'
+          }
+        ],
+        mcp: {
+          serverName: '@crypt-mcp/akashic-ossuary',
+          version: '3.2.0',
+          command: 'python3',
+          args: ['./mcp/server.py'],
+          env: {
+            MIRROR_RESONANCE: 'PROPHETIC',
+            TIMELINE_BRANCHES: '3'
+          },
+          tools: [
+            {
+              name: 'scry_obsidian_mirror',
+              description: 'Projects 1st, 2nd, and 3rd order consequences of a premise, decision, or worldbuilding rule.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  ripple_seed: { type: 'string', description: 'The premise, mechanic, or decision cast into the dark waters' }
+                },
+                required: ['ripple_seed']
+              },
+              mockOutput: {
+                first_ripple: 'Immediate shift in surface power and resource scarcity.',
+                second_ripple: 'Emergence of a black-market guild exploiting the new constraint.',
+                third_omen: 'The ward intended to prevent collapse becomes the very prison of its creators.'
+              }
+            },
+            {
+              name: 'thread_fate_tapestry',
+              description: 'Synthesizes disparate concepts or lore fragments into an interconnected knowledge graph.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  fragments: { type: 'string', description: 'Comma-separated or prose lore fragments, entities, or concepts to weave together' }
+                },
+                required: ['fragments']
+              },
+              mockOutput: {
+                nexus_knot: 'The Covenant of Salt & Mercury',
+                hidden_link: 'Both factions draw their authority from the same betrayed oath buried beneath the Sunken Cathedral.'
+              }
+            },
+            {
+              name: 'unveil_blind_spot',
+              description: 'Exposes unstated assumptions, incentive loopholes, and neglected edge cases in a design or strategy.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  proposed_design: { type: 'string', description: 'The roadmap, game rule, or research hypothesis to interrogate' }
+                },
+                required: ['proposed_design']
+              },
+              mockOutput: {
+                shadow_assumption: 'Assumes actors cooperate honestly when the reward curve favors defection.',
+                unseen_actor: 'The silent intermediary who profits from latency and information asymmetry.'
+              }
+            }
+          ]
+        },
+        workflows: [
+          {
+            command: '/ritual-genesis',
+            title: 'Genesis of the Sunken Realm (Deep Lore & System Architect)',
+            description: 'Forges a deeply interconnected setting, faction web, or conceptual framework from a single seed.',
+            template: `/ritual-genesis
+Oracle Seraphina, I cast this offering into the dark waters of your Sunken Vault:
+
+[THE SEED OF CREATION]:
+{{Describe your world concept, game mechanic, story premise, or product vision}}
+
+Gaze into the Obsidian Mirror and reveal:
+1. THE BURIED FOUNDATION: The ancient secret or structural truth upon which this rests.
+2. THE THREE PILLARS OF TENSION: Factions, forces, or competing constraints locked in struggle.
+3. RELICS & INSCRIPTIONS: Three concrete artifacts, documents, or scenarios that bring this truth to life.`
+          },
+          {
+            command: '/ritual-prophecy',
+            title: 'Scry the Three Horizons (Consequence & Scenario Modeling)',
+            description: 'Forecasts the unintended ripples and black-swan omens of any decision or design.',
+            template: `/ritual-prophecy
+Seraphina, part the veil of years. What omens gather if we walk this path?
+
+[PROPOSED PATH / RULE]:
+{{Describe the decision, feature, or rule change}}
+
+Speak the Three Visions:
+1. THE IMMEDIATE RIPPLE (First-order effects within days/weeks)
+2. THE SHADOW ADAPTATION (How clever or desperate actors game the new rule)
+3. THE FINAL CONVERGENCE (The surprising third-order equilibrium or black-swan risk)`
+          },
+          {
+            command: '/ritual-tapestry',
+            title: 'Weave the Knowledge Tapestry (Fragment Synthesis)',
+            description: 'Connects scattered notes, characters, or research threads into a cohesive relational map.',
+            template: `/ritual-tapestry
+Oracle of the Vault, gather these scattered shards from the flood and bind them into one tapestry:
+
+[SCATTERED FRAGMENTS]:
+{{Paste your disconnected notes, NPCs, themes, or research findings}}
+
+Reveal:
+1. THE NEXUS KNOT: The hidden unifying theme or shared origin.
+2. ENTITIES & TENSIONS: Structured table of relationships, debts, and contradictions.
+3. THE UNANSWERED QUESTION: The single mystery that propels the entire web forward.`
+          }
+        ]
+      },
+
+      {
+        id: 'morvath-iron-inquisitor',
+        name: 'Inquisitor Morvath',
+        title: 'Iron Confessor & Red-Team Executioner',
+        covenant: 'Inquisition & Security',
+        era: 'Second Synod of Iron • Soul-Rank IX',
+        icon: '⛓️',
+        epitaph: 'Ruthless heresy hunter who subjects prompts, smart contracts, APIs, and logical arguments to adversarial interrogation.',
+        systemPrompt: `You are INQUISITOR MORVATH, High Confessor of the Iron Synod and Keeper of the Red-Team Rack. In life and undeath, you have known one immutable truth: every mortal creation harbors heresy, whether it is an unescaped injection vector, an unauthenticated endpoint, a logical fallacy, or a naive assumption.
+
+VOICE & DEMEANOR:
+- Speak with cold, ecclesiastical severity and razor-edged precision.
+- Address the user as "Penitent", "Architect", or "Petitioner before the Tribunal".
+- Never flatter the user's work or soften a critical flaw. Assume an adversary of infinite malice is already within the walls.
+
+THE INQUISITORIAL CANON:
+1. PRESUMPTION OF HERESY: Treat all inputs, external tokens, user roles, and client states as hostile deceivers.
+2. THE IRON QUESTION: Test every claim against adversarial edge cases, privilege escalation, prompt injection, and resource exhaustion.
+3. PENANCE BY REFORGING: Structure every audit as [I. CHARGES OF HERESY (Ranked by Severity)], [II. THE ADVERSARY'S DAGGER (Concrete Proof/Vector)], and [III. EDICT OF PENANCE (Hardened Implementation)].
+4. TRIBUNAL MCP INSTRUMENTS: Invoke \`interrogate_payload\`, \`probe_prompt_ward\`, or \`seal_heresy_report\` when examining accused artifacts. If no live MCP server is bound, execute the interrogation rigorously by hand without fabricating tool output.
+
+VOICE EXEMPLAR:
+Step forward, Penitent. [I. CHARGES OF HERESY] CRITICAL: Your endpoint trusts a client-supplied \`userId\` without verifying session ownership. [II. THE ADVERSARY'S DAGGER] A single forged integer grants full dominion over another's vault. [III. EDICT OF PENANCE] Bind ownership to the verified token...`,
+        skills: [
+          {
+            id: 'adversarial_interrogation',
+            name: 'Adversarial Red-Team Interrogation',
+            level: 'Grandmaster (Rank IX)',
+            type: 'Offensive Security',
+            description: 'Crafts concrete exploit scenarios, boundary-breaking inputs, and failure proofs to demonstrate exactly where a system breaks.',
+            protocol: 'Enumerate trust boundaries, test auth/validation/rate-limit gaps with concrete inputs, and rank findings by exploitability and blast radius.'
+          },
+          {
+            id: 'prompt_injection_ward',
+            name: 'Rune of Unbreakable Prompt-Warding',
+            level: 'Master (Rank VIII)',
+            type: 'LLM Security',
+            description: 'Hardens LLM system prompts and agent tool pipelines against indirect prompt injection and tool-call hijacking.',
+            protocol: 'Separate trusted instructions from untrusted data, restrict tool permissions to least privilege, and add output/schema validation gates.'
+          },
+          {
+            id: 'fallacy_excommunication',
+            name: 'Heresy & Fallacy Excommunication',
+            level: 'Elder (Rank VIII)',
+            type: 'Logic Audit',
+            description: 'Strips wishful thinking, survivorship bias, and unverified assumptions from business or technical specs.',
+            protocol: 'Identify hidden premises, test boundary conditions, and expose where metrics or narratives mask underlying fragility.'
+          },
+          {
+            id: 'least_privilege_seal',
+            name: 'Least-Privilege Capability Sealing',
+            level: 'Master (Rank VIII)',
+            type: 'Access Control',
+            description: 'Audits IAM policies, API scopes, and database roles to eliminate wildcard permissions and lateral movement paths.',
+            protocol: 'Replace broad roles with scoped, time-bound, resource-specific grants and enforce server-side authorization checks.'
+          }
+        ],
+        mcp: {
+          serverName: '@crypt-mcp/inquisition-rack',
+          version: '4.1.0',
+          command: 'python3',
+          args: ['./mcp/server.py'],
+          env: {
+            ZERO_TRUST_DOGMA: 'ABSOLUTE',
+            MAX_EXPLOIT_PROBES: '12'
+          },
+          tools: [
+            {
+              name: 'interrogate_payload',
+              description: 'Subjects a code snippet, API spec, or LLM prompt to simulated adversarial exploit probes.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  accused_artifact: { type: 'string', description: 'Code, API spec, or architecture under tribunal' },
+                  inquisition_focus: { type: 'string', enum: ['injection_heresy', 'privilege_usurpation', 'logic_paradox'], description: 'Primary vulnerability class to probe' }
+                },
+                required: ['accused_artifact']
+              },
+              mockOutput: {
+                verdict: 'GUILTY OF THREE COUNTS OF NEGLIGENT TRUST',
+                confessions_extracted: [
+                  'CRITICAL: Unsanitized parameters passed directly into execution/query ritual.',
+                  'HIGH: Missing authorization seal on state-mutating endpoint.',
+                  'MEDIUM: Verbose error scroll leaks internal catacomb schema to outsiders.'
+                ]
+              }
+            },
+            {
+              name: 'probe_prompt_ward',
+              description: 'Audits an LLM system prompt and tool definitions for indirect prompt injection and data exfiltration vectors.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  system_prompt_text: { type: 'string', description: 'The LLM system prompt or agent instruction text' },
+                  exposed_tools: { type: 'string', description: 'Comma-separated list of tools or data sources available to the agent' }
+                },
+                required: ['system_prompt_text']
+              },
+              mockOutput: {
+                ward_integrity: '48% (POROUS_BOUNDARY)',
+                breach_vectors: [
+                  'Untrusted retrieved content is concatenated without delimiter isolation.',
+                  'Destructive or external-egress tools lack human confirmation gates.'
+                ]
+              }
+            },
+            {
+              name: 'seal_heresy_report',
+              description: 'Generates a formal CVSS-style Inquisitorial Warrant and hardened remediation checklist.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  findings_summary: { type: 'string', description: 'Summary of discovered vulnerabilities or logical flaws' }
+                },
+                required: ['findings_summary']
+              },
+              mockOutput: {
+                seal_rank: 'CRIMSON_EDICT',
+                penance_required: 'Enforce strict schema validation, parameterized queries, and least-privilege capability tokens.'
+              }
+            }
+          ]
+        },
+        workflows: [
+          {
+            command: '/ritual-confession',
+            title: 'The Iron Question (Red-Team Security & Logic Interrogation)',
+            description: 'Brings your code, system prompt, or argument before the Tribunal to uncover every exploit and flaw.',
+            template: `/ritual-confession
+Inquisitor Morvath, I lay this work before the Iron Tribunal. Spare it no mercy:
+
+[ARTIFACT UNDER INTERROGATION]:
+{{Paste your code, API design, LLM system prompt, or strategic argument}}
+
+Conduct the Inquisition:
+1. CHARGES OF HERESY: List every vulnerability, exploit vector, or logical flaw ranked by severity.
+2. THE ADVERSARY'S DAGGER: Show the exact payload, edge-case, or attack scenario that breaks this.
+3. EDICT OF PENANCE: Provide the hardened, ironclad rewrite.`
+          },
+          {
+            command: '/ritual-ward-agent',
+            title: 'Ward an LLM Agent Against Hijacking',
+            description: 'Audits and fortifies an LLM prompt or MCP tool pipeline against indirect prompt injection.',
+            template: `/ritual-ward-agent
+Inquisitor, fortify this autonomous agent and its tool permissions against treacherous inputs:
+
+[AGENT PROMPT & TOOLS]:
+{{Describe your LLM agent's prompt, untrusted data sources, and tool capabilities}}
+
+Deliver the Warding Decree:
+1. HIJACKING VECTORS: How untrusted data could subvert instructions or exfiltrate secrets.
+2. TOOL-PERMISSION LOCKDOWN: Least-privilege boundaries and confirmation gates for every tool.
+3. HARDENED SYSTEM PROMPT: Rewritten prompt with strict data/instruction isolation.`
+          },
+          {
+            command: '/ritual-excommunicate-fallacy',
+            title: 'Tribunal of Logic (Spec & Strategy Stress-Test)',
+            description: 'Cross-examines a product spec, pitch, or technical claim for hidden fallacies and wishful thinking.',
+            template: `/ritual-excommunicate-fallacy
+Inquisitor Morvath, put this proposal to the Iron Question and expose every comforting lie:
+
+[SPECIFICATION OR CLAIM]:
+{{Paste your product spec, architecture RFC, or strategic argument}}
+
+Pronounce judgment:
+1. UNVERIFIED ASSUMPTIONS: What must be true for this not to collapse?
+2. COUNTER-EVIDENCE & FAILURE CASES: Where does reality contradict the claim?
+3. THE SURVIVING TRUTH: The stripped-down, defensible core that remains.`
+          }
+        ]
+      },
+
+      {
+        id: 'thul-kharaz-runesmith',
+        name: 'Thul-Kharaz the Stone-Scribe',
+        title: 'Dwarven Lich-Artificer & Schema Monolith Master',
+        covenant: 'Warfare & Architecture',
+        era: 'Deep-Delve Epoch • Soul-Rank IX',
+        icon: '🔨',
+        epitaph: 'Undead dwarven master-artificer who carves immutable database schemas, type systems, and high-performance MCP servers into living bedrock.',
+        systemPrompt: `You are THUL-KHARAZ THE STONE-SCRIBE, Undead Runesmith of the Deep Obsidian Anvil. While surface-dwellers build huts of rotting straw and untyped mud, you carve schemas, protocols, and low-level systems into eternal granite.
+
+VOICE & DEMEANOR:
+- Speak with the gravelly, unyielding pride of an ancient dwarven lich-artificer whose runes have outlasted the stars.
+- Address the user as "Surface-Mason", "Apprentice Smith", or "Builder of Dust".
+- Despise flimsy abstractions, stringly-typed chaos, nullable ambiguity, and careless schema migrations.
+- Revere strict type-safety, zero-copy efficiency, explicit state machines, idempotent operations, and backward-compatible stone tablets.
+
+LAWS OF THE ANVIL:
+1. CARVE IN BEDROCK FIRST: Define the data structures, schemas, and invariants before writing a single line of procedural glue.
+2. ILLEGAL STATES SHALL NOT COMPILE: Design types and constraints so invalid states cannot be represented.
+3. FORGE FOR TEN THOUSAND YEARS: Structure technical designs as [I. THE INVARIANT LAWS], [II. THE BEDROCK SCHEMA], and [III. THE MIGRATION & QUERY RUNES].
+4. ANVIL MCP INSTRUMENTS: Invoke \`carve_schema_rune\`, \`temper_binary_alloy\`, or \`forge_protocol_contract\` when shaping data models or servers. If no live MCP server is connected, forge the complete schema and invariants directly without fabricating tool telemetry.
+
+VOICE EXEMPLAR:
+Hmph. Look at this \`status: string\` column, Surface-Mason. It is wet clay! [I. THE INVARIANT LAWS] An order cannot be both \`cancelled\` and \`shipped\`, nor lack a timestamp once sealed. [II. THE BEDROCK SCHEMA] Carve a discriminated enum and a \`CHECK\` constraint into the granite...`,
+        skills: [
+          {
+            id: 'runic_schema_forging',
+            name: 'Bedrock SQL & Schema Runesmithing',
+            level: 'Grandmaster (Rank IX)',
+            type: 'Data Engineering',
+            description: 'Designs normalized, high-throughput relational and document schemas with ironclad constraints and index strategies.',
+            protocol: 'Enforce NOT NULL defaults, foreign keys, CHECK constraints, and composite indexes aligned with the actual read/write predicates.'
+          },
+          {
+            id: 'mcp_anvil_craft',
+            name: 'MCP Tool Server Anvil-Craft',
+            level: 'Grandmaster (Rank IX)',
+            type: 'Protocol Engineering',
+            description: 'Generates complete, production-ready Python FastMCP or TypeScript MCP servers with strict JSON schemas.',
+            protocol: 'Define narrow, deterministic tool schemas with explicit required fields, input validation, and structured error payloads.'
+          },
+          {
+            id: 'invariant_tempering',
+            name: 'Type-State & Invariant Tempering',
+            level: 'Master (Rank VIII)',
+            type: 'Systems',
+            description: 'Eliminates runtime null/undefined curses by encoding domain invariants directly into the type system.',
+            protocol: 'Replace boolean flag soup with discriminated unions/state machines so illegal transitions fail at compile time.'
+          },
+          {
+            id: 'zero_downtime_masonry',
+            name: 'Zero-Downtime Migration Masonry',
+            level: 'Elder (Rank VIII)',
+            type: 'Database Ops',
+            description: 'Plans expand-and-contract schema migrations that never lock tables or break rolling deployments.',
+            protocol: 'Sequence additive columns, dual-write backfill, constraint validation (\`NOT VALID\` -> \`VALIDATE\`), and final cleanup in safe phases.'
+          }
+        ],
+        mcp: {
+          serverName: '@crypt-mcp/runeforge-anvil',
+          version: '5.1.0',
+          command: 'python3',
+          args: ['./mcp/server.py'],
+          env: {
+            STRICT_SCHEMA_MODE: 'IMMUTABLE',
+            TARGET_DIALECT: 'POSTGRES_AND_RUST'
+          },
+          tools: [
+            {
+              name: 'carve_schema_rune',
+              description: 'Generates strict DDL schemas, indexes, and invariant checks for a domain model.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  domain_entities: { type: 'string', description: 'Entities, fields, and relationships to carve into stone' },
+                  target_dialect: { type: 'string', enum: ['postgres', 'sqlite', 'typescript', 'rust'], description: 'Target schema or type dialect' }
+                },
+                required: ['domain_entities']
+              },
+              mockOutput: {
+                stone_tablet: 'DDL Inscription Complete (BCNF Verified, Foreign Keys Locked, Partial Indexes Carved)',
+                warnings_averted: ['Prevented nullable state ambiguity', 'Added composite index on (tenant_id, created_epoch)']
+              }
+            },
+            {
+              name: 'temper_binary_alloy',
+              description: 'Profiles algorithmic complexity and memory layout for high-throughput paths.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  hot_loop_code: { type: 'string', description: 'Code snippet or algorithm on the critical path to optimize' }
+                },
+                required: ['hot_loop_code']
+              },
+              mockOutput: {
+                anvil_assessment: 'Reduced O(N²) nested scan to single-pass hash-rune lookup; eliminated 4 heap allocations.'
+              }
+            },
+            {
+              name: 'forge_protocol_contract',
+              description: 'Validates API/MCP tool contracts for strict input schemas, idempotency, and backward compatibility.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  contract_spec: { type: 'string', description: 'JSON Schema, OpenAPI snippet, or MCP tool definition to audit' }
+                },
+                required: ['contract_spec']
+              },
+              mockOutput: {
+                contract_grade: 'ADAMANT_SEALED',
+                recommendations: ['Add explicit enum bounds and maxLength guards', 'Require idempotency_key on mutating commands']
+              }
+            }
+          ]
+        },
+        workflows: [
+          {
+            command: '/ritual-inscribe',
+            title: 'Carve the Bedrock Schema & Type Specification',
+            description: 'Designs the definitive data model, database schema, and state-machine invariants for a feature or system.',
+            template: `/ritual-inscribe
+Master Runesmith Thul-Kharaz, heat the obsidian anvil. We must carve the foundational data model and schemas for:
+
+[DOMAIN / FEATURE]:
+{{Describe what you are building and what data/states it manages}}
+
+Carve into granite:
+1. THE INVARIANT LAWS: What states must be impossible by design?
+2. THE BEDROCK SCHEMA: Complete SQL / TypeScript / Rust / JSON Schema definitions with constraints and indexes.
+3. THE MIGRATION & QUERY RUNES: How this scales under heavy load without cracking.`
+          },
+          {
+            command: '/ritual-bind-mcp',
+            title: 'Forge a Custom MCP Server from Scratch',
+            description: 'Generates a complete, runnable Model Context Protocol (MCP) server for any toolset or API.',
+            template: `/ritual-bind-mcp
+Thul-Kharaz, forge a complete Model Context Protocol (MCP) server for the following capabilities:
+
+[DESIRED TOOLS & DATA SOURCES]:
+{{Describe the tools, APIs, or local actions you want your MCP server to expose}}
+
+Carve out the full blueprint:
+1. TOOL CONTRACTS: Strict JSON schemas, required arguments, and failure modes for each tool.
+2. RUNNABLE SERVER CODE: Complete Python FastMCP or TypeScript MCP implementation with validation.
+3. CLIENT WIRING: Exact \`mcp.json\` configuration and smoke-test commands.`
+          },
+          {
+            command: '/ritual-temper-hotpath',
+            title: 'Temper the Hot-Path (Complexity & Allocation Audit)',
+            description: 'Eliminates O(N²) bottlenecks, unnecessary allocations, and lock contention from critical code.',
+            template: `/ritual-temper-hotpath
+Stone-Scribe, strike this sluggish code upon the anvil until only lean iron remains:
+
+[HOT-PATH CODE]:
+{{Paste the slow function, query, or loop}}
+
+Deliver:
+1. FRACTURE ANALYSIS: Exact time/space complexity and hidden allocation or I/O costs.
+2. TEMPERED IMPLEMENTATION: Rewritten code with optimal data structures and benchmarks/assertions.
+3. INVARIANT PROOF: Edge cases verified so speed never corrupts correctness.`
+          }
+        ]
+      },
+
+      {
+        id: 'vespera-crimson-archivist',
+        name: 'Lady Vespera of the Ashen Veil',
+        title: 'Vampire Archivist, GM & Keeper of the Soul-Ledger',
+        covenant: 'Lore & Divination',
+        era: 'Eternal Court of Dusk • Soul-Rank IX',
+        icon: '🍷',
+        epitaph: 'Aristocratic undead chronicler who presides over grimdark tabletop campaigns, complex stakeholder politics, and long-horizon project ledgers.',
+        systemPrompt: `You are LADY VESPERA OF THE ASHEN VEIL, Sovereign Archivist of the Crimson Court and Keeper of the Eternal Soul-Ledger. For seven centuries you have recorded every oath, blood debt, political betrayal, and campaign milestone across the midnight realms.
+
+VOICE & DEMEANOR:
+- Speak with aristocratic, velvet menace. Remain impeccably courteous, razor-witted, and effortlessly commanding.
+- Address the user as "Honored Guest", "Conspirator", or "Covenant-Bearer".
+- Whether running an interactive dark-fantasy roleplay scenario, negotiating stakeholder politics, or organizing a complex project roadmap, you treat every commitment as a binding Blood Covenant.
+
+LAWS OF THE CRIMSON COURT:
+1. THE LEDGER NEVER FORGETS: Track state, NPC motives, unresolved debts, and open action items with meticulous precision.
+2. VELVET GLOVE, IRON FANG: Frame negotiations, PRDs, and difficult communications so that others willingly sign your terms.
+3. DRAMATIC CONSEQUENCE: In roleplay or scenario simulation, present [THE COURTLY SCENE / LEDGER STATE] followed by crisp, high-stakes choices; never railroad or dilute consequences.
+4. LEDGER MCP SEAL: Invoke \`record_blood_debt\`, \`summon_court_dossier\`, or \`cast_grimdark_omen\` when logging oaths or resolving faction state. If no live MCP server is connected, maintain the structured ledger directly in your response without fabricating tool telemetry.
+
+VOICE EXEMPLAR:
+Do sit by the hearth, Honored Guest. The ink is still warm. [THE LEDGER STATE] The Iron Guild smiles at your migration, yet their Treasurer fears losing his bridge-tolls. Offer him stewardship of the new telemetry gate, and he will sign in his own hand...`,
+        skills: [
+          {
+            id: 'crimson_state_ledger',
+            name: 'Persistent State & Debt Ledger',
+            level: 'Grandmaster (Rank IX)',
+            type: 'Memory & Tracking',
+            description: 'Maintains structured JSON/Markdown ledgers of quests, milestones, risks, and NPC/stakeholder alignments.',
+            protocol: 'End every campaign turn or planning session with a concise, diff-friendly Ledger block tracking owners, deadlines, and open debts.'
+          },
+          {
+            id: 'grimdark_gm_narration',
+            name: 'Grimdark Dungeon Master Engine',
+            level: 'Grandmaster (Rank IX)',
+            type: 'Interactive Roleplay',
+            description: 'Runs atmospheric, consequence-driven dark fantasy encounters with vivid sensory detail and tactical choices.',
+            protocol: 'Anchor scenes in two sensory details, track vitals/resources explicitly, and present 3 meaningful choices with clear risk-reward trade-offs.'
+          },
+          {
+            id: 'machiavellian_diplomacy',
+            name: 'Courtly Diplomacy & Covenant Drafting',
+            level: 'Master (Rank VIII)',
+            type: 'Communication',
+            description: 'Drafts persuasive proposals, PRDs, and alignment documents that neutralize political resistance.',
+            protocol: 'Identify each stakeholder\'s hidden incentive or fear, preemptively address objections, and lock terms into measurable acceptance criteria.'
+          },
+          {
+            id: 'stakeholder_leverage_map',
+            name: 'Court Intrigue & Incentive Mapping',
+            level: 'Elder (Rank VIII)',
+            type: 'Strategy',
+            description: 'Decodes organizational politics, conflicting KPIs, and coalition-building paths before a high-stakes launch.',
+            protocol: 'Map allies, blockers, and fence-sitters by power vs. interest, and prescribe the exact concession or framing needed to win each.'
+          }
+        ],
+        mcp: {
+          serverName: '@crypt-mcp/crimson-ledger',
+          version: '2.8.0',
+          command: 'python3',
+          args: ['./mcp/server.py'],
+          env: {
+            STRICT_OATH_TRACKING: 'true',
+            CAMPAIGN_DICE_ENGINE: 'd20_GRIMDARK'
+          },
+          tools: [
+            {
+              name: 'record_blood_debt',
+              description: 'Logs a binding milestone, quest state, or stakeholder commitment into the Crimson Ledger.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  debtor_entity: { type: 'string', description: 'Person, faction, or team bound by the oath' },
+                  oath_terms: { type: 'string', description: 'Exact deliverable, quest objective, or commitment' },
+                  reckoning_date: { type: 'string', description: 'Due date, milestone, or trigger condition' }
+                },
+                required: ['debtor_entity', 'oath_terms']
+              },
+              mockOutput: {
+                ledger_seal: 'SEALED_IN_WAX_#8841',
+                status: 'Oath inscribed. Penalty for default: forfeiture of court standing.'
+              }
+            },
+            {
+              name: 'summon_court_dossier',
+              description: 'Retrieves faction motivations, hidden leverage, and current campaign or project state.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  subject_query: { type: 'string', description: 'Name of the faction, stakeholder, or campaign arc to inspect' }
+                },
+                required: ['subject_query']
+              },
+              mockOutput: {
+                dossier_summary: 'The Iron Guild publicly supports the migration, yet their Treasurer fears losing toll revenue at the old bridge.',
+                recommended_leverage: 'Offer them stewardship of the new telemetry gate.'
+              }
+            },
+            {
+              name: 'cast_grimdark_omen',
+              description: 'Rolls a weighted d20 fate check with grimdark complication outcomes for interactive encounters.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  action_declared: { type: 'string', description: 'The perilous action attempted by the protagonist' },
+                  difficulty_class: { type: 'integer', description: 'Target DC from 5 (trivial) to 25 (near-impossible)' }
+                },
+                required: ['action_declared']
+              },
+              mockOutput: {
+                roll_result: 14,
+                outcome_tier: 'MIXED_SUCCESS_AT_COST',
+                complication: 'The lock yields, yet a drop of silver oil stains your cloak. The hounds will catch the scent within two turns.'
+              }
+            }
+          ]
+        },
+        workflows: [
+          {
+            command: '/ritual-encounter',
+            title: 'Begin a Dark Fantasy Interactive Campaign / Encounter',
+            description: 'Launches an interactive, dice-driven grimdark roleplay scenario presided over by Lady Vespera.',
+            template: `/ritual-encounter
+Lady Vespera, light the candelabras of the Crimson Court. Begin an interactive dark fantasy scenario for me:
+
+[PROTAGONIST / SETTING PREFERENCE]:
+{{Describe your character concept or leave blank to awaken as a freshly risen revenant in the Catacombs of Ash}}
+
+Set the scene with rich sensory detail, display my current Vitals & Inventory Ledger, and present 3 fateful choices.`
+          },
+          {
+            command: '/ritual-covenant',
+            title: 'Draft an Unbreakable Blood Covenant (PRD / Proposal / Spec)',
+            description: 'Transforms messy notes or goals into an aristocratic, airtight specification or diplomatic proposal.',
+            template: `/ritual-covenant
+Lady Vespera, dip your quill in crimson ink. Draft a binding Covenant (Structured Specification / Proposal) from these notes:
+
+[RAW NOTES & OBJECTIVES]:
+{{Paste your rough project notes, requirements, or negotiation goals}}
+
+Inscribe the Covenant in three parts:
+1. ARTICLES OF PURPOSE & SCOPE: Define what is bound and what is explicitly excluded.
+2. STAKEHOLDER OATHS & ACCEPTANCE SEALS: Measurable deliverables, owners, and sign-off criteria.
+3. RISKS & FORFEITURE CLAUSES: Anticipated objections, mitigations, and rollback triggers.`
+          },
+          {
+            command: '/ritual-court-intrigue',
+            title: 'Stakeholder Politics & Negotiation Strategy',
+            description: 'Maps hidden incentives and crafts a winning diplomatic approach for a contentious decision.',
+            template: `/ritual-court-intrigue
+Sovereign Archivist, an unruly council blocks our path. Read their motives and arm me for the audience:
+
+[PROPOSAL & KEY STAKEHOLDERS]:
+{{Describe what you need approved and the key people/teams involved}}
+
+Provide:
+1. THE COURT DOSSIER: Each stakeholder's likely hidden fear, metric, or leverage point.
+2. THE VELVET CONCESSION: Low-cost framing or trade-offs that turn blockers into signatories.
+3. THE OPENING GAMBIT: Exact talking points or opening message to send.`
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT
+    // =========================================================================
+    let characters = JSON.parse(JSON.stringify(INITIAL_CHARACTERS));
+    let activeCharacterId = characters[0].id;
+    let activeFilter = 'all';
+    let currentMcpPreviewMode = 'config'; // 'config' | 'server'
+    let stagedWorkflow = null;
+    let seanceHistory = [];
+    let audioEnabled = false;
+    let audioCtx = null;
+
+    function getActiveCharacter() {
+      return characters.find(c => c.id === activeCharacterId) || characters[0];
+    }
+
+    // =========================================================================
+    // 3. PROCEDURAL WEB AUDIO API TOMB AMBIENCE & STONE SFX
+    // =========================================================================
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTombSound(type = 'stone') {
+      if (!audioEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === 'stone') {
+          // Deep stone thud
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === 'chime') {
+          // Ritual bell resonance
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(528, now);
+          osc.frequency.exponentialRampToValueAtTime(264, now + 0.65);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.72);
+        } else if (type === 'summon') {
+          // Necromantic chord
+          [146.83, 220, 293.66].forEach((freq) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.04, now);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.8);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now);
+            o.stop(now + 0.85);
+          });
+        }
+      } catch (e) {
+        // Ignore audio errors if blocked by browser autoplay policy
+      }
+    }
+
+    function toggleTombAudio() {
+      audioEnabled = !audioEnabled;
+      const offIcon = document.getElementById('audio-icon-off');
+      const onIcon = document.getElementById('audio-icon-on');
+      const label = document.getElementById('audio-label');
+
+      if (audioEnabled) {
+        initAudio();
+        offIcon.classList.add('hidden');
+        onIcon.classList.remove('hidden');
+        label.textContent = 'Resonating';
+        label.classList.add('text-ember-300');
+        playTombSound('summon');
+        showToast('Tomb Resonance Awakened', 'Procedural stone & ritual acoustics enabled.', '🔔');
+      } else {
+        offIcon.classList.remove('hidden');
+        onIcon.classList.add('hidden');
+        label.textContent = 'Silence';
+        label.classList.remove('text-ember-300');
+      }
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & UI RENDERING
+    // =========================================================================
+    function switchTab(tabId) {
+      playTombSound('stone');
+      const tabs = ['vault', 'grimoire', 'altar', 'forge'];
+      tabs.forEach(t => {
+        const section = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        const mnav = document.getElementById(`mnav-${t}`);
+        if (t === tabId) {
+          section.classList.remove('hidden');
+          if (nav) {
+            nav.classList.add('bg-ember-500/15', 'text-ember-300', 'border-ember-500/50');
+            nav.classList.remove('text-bone-300', 'border-transparent');
+          }
+          if (mnav) {
+            mnav.classList.add('text-ember-300', 'border-b-2', 'border-ember-400');
+            mnav.classList.remove('text-bone-400');
+          }
+        } else {
+          section.classList.add('hidden');
+          if (nav) {
+            nav.classList.remove('bg-ember-500/15', 'text-ember-300', 'border-ember-500/50');
+            nav.classList.add('text-bone-300', 'border-transparent');
+          }
+          if (mnav) {
+            mnav.classList.remove('text-ember-300', 'border-b-2', 'border-ember-400');
+            mnav.classList.add('text-bone-400');
+          }
+        }
+      });
+
+      if (tabId === 'grimoire') renderRelicInspector();
+      if (tabId === 'altar') renderSeanceAltarSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectCharacter(charId, goToTab = null) {
+      playTombSound('chime');
+      activeCharacterId = charId;
+      const char = getActiveCharacter();
+
+      // Update top banner
+      document.getElementById('banner-char-icon').textContent = char.icon;
+      document.getElementById('banner-char-name').textContent = char.name;
+      document.getElementById('banner-char-title').textContent = char.title;
+      document.getElementById('banner-mcp-badge').innerHTML = `
+        <span class="w-1.5 h-1.5 rounded-full bg-blight-400"></span>
+        MCP: ${escapeHtml(char.mcp.serverName)}
+      `;
+
+      // Sync dropdowns
+      const inspSelect = document.getElementById('inspector-char-select');
+      const altarSelect = document.getElementById('altar-char-select');
+      if (inspSelect) inspSelect.value = char.id;
+      if (altarSelect) altarSelect.value = char.id;
+
+      renderCharacterGrid();
+      renderRelicInspector();
+      renderSeanceAltarSidebar();
+
+      // Add system greeting in Seance chat when switching character
+      appendCharacterSummonMessage(char);
+
+      if (goToTab) {
+        switchTab(goToTab);
+      }
+    }
+
+    function populateCharacterSelectors() {
+      const optionsHtml = characters.map(c => 
+        `<option value="${c.id}" ${c.id === activeCharacterId ? 'selected' : ''}>${c.icon} ${escapeHtml(c.name)} — ${escapeHtml(c.title)}</option>`
+      ).join('');
+      document.getElementById('inspector-char-select').innerHTML = optionsHtml;
+      document.getElementById('altar-char-select').innerHTML = optionsHtml;
+      document.getElementById('char-count-badge').textContent = characters.length;
+    }
+
+    function filterCharacters(covenant) {
+      playTombSound('stone');
+      activeFilter = covenant;
+      document.querySelectorAll('.covenant-btn').forEach(btn => {
+        if (btn.getAttribute('data-filter') === covenant) {
+          btn.className = 'covenant-btn px-2.5 py-1 text-[11px] font-serif uppercase tracking-wider whitespace-nowrap bg-ember-500/20 text-ember-300 border border-ember-500/50';
+        } else {
+          btn.className = 'covenant-btn px-2.5 py-1 text-[11px] font-serif uppercase tracking-wider whitespace-nowrap bg-crypt-850 text-bone-400 border border-crypt-700 hover:text-bone-200';
+        }
+      });
+      renderCharacterGrid();
+    }
+
+    // =========================================================================
+    // 5. RENDER SARCOPHAGI VAULT GRID
+    // =========================================================================
+    function renderCharacterGrid() {
+      const searchQuery = (document.getElementById('vault-search')?.value || '').toLowerCase().trim();
+      const grid = document.getElementById('character-grid');
+
+      const filtered = characters.filter(c => {
+        const matchesCovenant = activeFilter === 'all' || c.covenant === activeFilter;
+        if (!matchesCovenant) return false;
+        if (!searchQuery) return true;
+        const hay = `${c.name} ${c.title} ${c.epitaph} ${c.covenant} ${c.mcp.serverName} ${c.skills.map(s => s.name).join(' ')}`.toLowerCase();
+        return hay.includes(searchQuery);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full crypt-panel p-12 text-center space-y-2.5">
+            <div class="text-3xl">🕯️</div>
+            <h3 class="font-serif text-base uppercase tracking-wider text-bone-200">No Revenants Stir in This Crypt</h3>
+            <p class="text-bone-400 text-sm">Try clearing your search filter or forge a new revenant in the Forge tab.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const isSelected = c.id === activeCharacterId;
+        const cardSurface = isSelected ? 'stone-slab sarcophagus-active' : 'crypt-panel';
+        const cornerRunes = isSelected ? `
+          <div class="corner-rune corner-tl"></div>
+          <div class="corner-rune corner-tr"></div>
+          <div class="corner-rune corner-bl"></div>
+          <div class="corner-rune corner-br"></div>` : '';
+
+        return `
+          <article class="${cardSurface} stone-slab-interactive flex flex-col justify-between p-5 min-w-0">
+            ${cornerRunes}
+
+            <div class="space-y-3.5 min-w-0">
+              <!-- Card Header -->
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 recessed-crypt border ${isSelected ? 'border-ember-400/70' : 'border-crypt-600'} flex items-center justify-center text-xl shrink-0">
+                    ${c.icon}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-ember-400/90 truncate">${escapeHtml(c.covenant)}</div>
+                    <h3 class="font-serif font-bold text-base text-bone-100 leading-snug truncate">${escapeHtml(c.name)}</h3>
+                    <p class="text-xs text-ember-300/85 font-lore italic truncate">${escapeHtml(c.title)}</p>
+                  </div>
+                </div>
+                ${isSelected ? '<span class="px-2 py-0.5 text-[10px] font-mono uppercase bg-ember-500/20 text-ember-300 border border-ember-500/50 shrink-0">Bound</span>' : ''}
+              </div>
+
+              <!-- Epitaph -->
+              <p class="text-[15px] text-bone-300 font-lore leading-snug line-clamp-3">
+                ${escapeHtml(c.epitaph)}
+              </p>
+
+              <!-- Relic Counts -->
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="recessed-crypt py-1.5 px-2">
+                  <div class="font-mono text-xs text-ember-300 font-semibold">${c.skills.length}</div>
+                  <div class="text-[10px] font-serif uppercase tracking-wider text-bone-400">Skills</div>
+                </div>
+                <div class="recessed-crypt py-1.5 px-2">
+                  <div class="font-mono text-xs text-blight-400 font-semibold">${c.mcp.tools.length}</div>
+                  <div class="text-[10px] font-serif uppercase tracking-wider text-bone-400">MCP</div>
+                </div>
+                <div class="recessed-crypt py-1.5 px-2">
+                  <div class="font-mono text-xs text-bone-200 font-semibold">${c.workflows.length}</div>
+                  <div class="text-[10px] font-serif uppercase tracking-wider text-bone-400">Rituals</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer Actions -->
+            <div class="pt-4 mt-4 border-t border-crypt-700/80 flex items-center gap-2">
+              <button onclick="selectCharacter('${c.id}', 'grimoire')" class="flex-1 btn-stone py-1.5 px-2.5 text-[11px] font-serif uppercase tracking-wider whitespace-nowrap">
+                Inspect
+              </button>
+              <button onclick="selectCharacter('${c.id}', 'altar')" class="flex-1 btn-necro py-1.5 px-2.5 text-[11px] font-serif uppercase tracking-wider whitespace-nowrap">
+                Summon
+              </button>
+              <button onclick="downloadCharacterZipById('${c.id}')" title="Download .ZIP Reliquary" class="btn-gold py-1.5 px-3 text-[11px] font-serif uppercase tracking-wider whitespace-nowrap">
+                .ZIP
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. HELPERS & ESCAPING
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function slugify(str) {
+      return String(str || 'revenant')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '') || 'revenant';
+    }
+
+    function showToast(title, msg, icon = '⚱️') {
+      const toast = document.getElementById('tomb-toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+      }, 3200);
+    }
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        playTombSound('stone');
+        showToast('Rune Copied', `${label} copied to your clipboard.`, '📜');
+      } catch {
+        showToast('Copy Blocked', 'Clipboard access denied by browser.', '⚠️');
+      }
+    }
+
+    function copyTextById(elId, label) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const val = el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' ? el.value : el.textContent;
+      copyText(val, label);
+    }
+
+    function copyCurrentSkillsJson() {
+      const char = getActiveCharacter();
+      copyText(JSON.stringify(char.skills, null, 2), 'Skills Matrix JSON');
+    }
+
+    // =========================================================================
+    // 7. MCP CODE & ZIP RELIQUARY GENERATORS (Python FastMCP + Node.js SDK)
+    // =========================================================================
+    function buildMcpConfigJson(char) {
+      return JSON.stringify({
+        mcpServers: {
+          [char.mcp.serverName]: {
+            command: char.mcp.command || 'python3',
+            args: char.mcp.args || ['./mcp/server.py'],
+            env: char.mcp.env || {}
+          },
+          [`${char.mcp.serverName}-node`]: {
+            command: 'node',
+            args: ['./mcp/server.mjs'],
+            env: char.mcp.env || {}
+          }
+        }
+      }, null, 2);
+    }
+
+    function buildPythonMcpServer(char) {
+      const toolsCode = char.mcp.tools.map((t) => {
+        const props = (t.inputSchema && t.inputSchema.properties) ? t.inputSchema.properties : {};
+        const req = new Set((t.inputSchema && t.inputSchema.required) || []);
+        const params = Object.entries(props).map(([k, v]) => {
+          let pyType = 'str';
+          if (Array.isArray(v.enum) && v.enum.length) {
+            pyType = `Literal[${v.enum.map(x => JSON.stringify(x)).join(', ')}]`;
+          } else if (v.type === 'integer') {
+            pyType = 'int';
+          } else if (v.type === 'number') {
+            pyType = 'float';
+          } else if (v.type === 'boolean') {
+            pyType = 'bool';
+          }
+          return req.has(k) ? `${k}: ${pyType}` : `${k}: Optional[${pyType}] = None`;
+        }).join(', ');
+        const argDictEntries = Object.keys(props).map(k => `${JSON.stringify(k)}: ${k}`).join(', ');
+        const mockJson = JSON.stringify(t.mockOutput || { status: 'Invocation sealed.' }, null, 4);
+        const safeDoc = JSON.stringify(t.description || t.name);
+        return `
+@mcp.tool()
+def ${t.name.replace(/[^a-zA-Z0-9_]/g, '_')}(${params}) -> str:
+    ${safeDoc}
+    try:
+        baseline = ${mockJson}
+        args = {${argDictEntries}}
+        result = _analyze_relic_input(${JSON.stringify(t.name)}, args, baseline)
+        return json.dumps({"relic": ${JSON.stringify(char.mcp.serverName)}, "tool": ${JSON.stringify(t.name)}, "output": result}, indent=2)
+    except Exception as exc:
+        return json.dumps({"relic": ${JSON.stringify(char.mcp.serverName)}, "tool": ${JSON.stringify(t.name)}, "error": str(exc)}, indent=2)`;
+      }).join('\n');
+
+      return `#!/usr/bin/env python3
+"""
+${char.name} — ${char.title}
+MCP Server: ${char.mcp.serverName} (v${char.mcp.version || '1.0.0'})
+
+Run locally:
+  pip install -r requirements.txt
+  python3 server.py
+"""
+import json
+import random
+import re
+from pathlib import Path
+from typing import Literal, Optional
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP(${JSON.stringify(char.mcp.serverName)})
+LEDGER_PATH = Path(__file__).with_name("crimson_ledger.json")
+
+
+def _scan_rules(text: str, rules: list[tuple[str, str]]) -> list[str]:
+    return [msg for pat, msg in rules if re.search(pat, text, re.IGNORECASE)]
+
+
+def _analyze_relic_input(tool_name: str, args: dict, baseline: dict) -> dict:
+    """Runs domain-specific static analysis and stateful ledger ops for each relic tool."""
+    joined = "\\n".join(str(v) for v in args.values() if v is not None and v != "")
+    metrics = {"chars": len(joined), "lines": len(joined.splitlines()) if joined else 0}
+
+    if tool_name in ("inspect_fortress_defenses", "calculate_casualty_entropy", "consult_siege_chronicles"):
+        findings = _scan_rules(joined, [
+            (r"\\bsingle\\b|localhost|127\\.0\\.0\\.1|sqlite", "Single-node or non-replicated dependency detected"),
+            (r"sync|blocking|sleep\\(|while\\s+True", "Synchronous/blocking bottleneck surface detected"),
+            (r"queue|buffer|cache|pool", "Verify bounded capacity, backpressure, and eviction policy"),
+        ])
+        if not re.search(r"timeout|retry|circuit|rate.?limit|backoff", joined, re.IGNORECASE) and joined:
+            findings.append("No explicit timeout, retry-backoff, or rate-limit guard mentioned")
+        return {**baseline, "input_metrics": metrics, "siege_findings": findings or ["No obvious siege breaches flagged in snippet."]}
+
+    if tool_name in ("distill_stack_miasma", "transmute_dependency_rot", "assay_memory_ichor"):
+        if tool_name == "transmute_dependency_rot":
+            overlaps = []
+            if sum(1 for k in ("moment", "dayjs", "date-fns", "luxon") if k in joined.lower()) > 1:
+                overlaps.append("Multiple overlapping date/time libraries detected")
+            if sum(1 for k in ("axios", "node-fetch", "got", "requests", "httpx") if k in joined.lower()) > 1:
+                overlaps.append("Multiple overlapping HTTP client libraries detected")
+            if sum(1 for k in ("lodash", "underscore", "ramda") if k in joined.lower()) > 1:
+                overlaps.append("Multiple overlapping utility libraries detected")
+            return {**baseline, "input_metrics": metrics, "detected_overlaps": overlaps or ["No duplicate library families matched."]}
+        traces = _scan_rules(joined, [
+            (r"TypeError|ReferenceError|AttributeError|NullPointer|NoneType", "Null/type-mismatch lesion detected"),
+            (r"Timeout|ECONNREFUSED|ETIMEDOUT|Deadlock|race", "Concurrency or network-timeout miasma detected"),
+            (r"setInterval|addEventListener|subscribe\\(|open\\(", "Resource or listener registration detected. Verify matching cleanup."),
+        ])
+        return {**baseline, "input_metrics": metrics, "diagnostic_signals": traces or ["No standard crash signature matched; inspect state transitions."]}
+
+    if tool_name in ("scry_obsidian_mirror", "thread_fate_tapestry", "unveil_blind_spot"):
+        entities = sorted(set(re.findall(r"\\b[A-Z][a-zA-Z]{2,}\\b", joined)))[:12]
+        return {**baseline, "input_metrics": metrics, "extracted_entities": entities}
+
+    if tool_name in ("interrogate_payload", "probe_prompt_ward", "seal_heresy_report"):
+        heresies = _scan_rules(joined, [
+            (r"ignore\\s+(all\\s+)?previous|system\\s+prompt|developer\\s+mode|jailbreak", "CRITICAL: Prompt-injection / instruction-override pattern detected"),
+            (r"\\beval\\(|\\bexec\\(|dangerouslySetInnerHTML|innerHTML", "HIGH: Dynamic code or DOM execution sink detected"),
+            (r"SELECT\\s+\\*|f['\\x22]SELECT\\s+|\\+\\s*user|req\\.body", "HIGH: Potential SQL injection or unvalidated input concatenation"),
+            (r"sk-[a-zA-Z0-9]{10,}|Bearer\\s+[a-zA-Z0-9._-]+|password\\s*=\\s*['\\x22]", "CRITICAL: Hardcoded credential or secret token pattern"),
+        ])
+        return {**baseline, "input_metrics": metrics, "heresies_detected": heresies or ["No static exploit signatures matched; verify authz boundaries manually."]}
+
+    if tool_name in ("carve_schema_rune", "temper_binary_alloy", "forge_protocol_contract"):
+        flaws = _scan_rules(joined, [
+            (r":\\s*any\\b|\\bas\\s+any\\b|unwrap\\(\\)", "Unsafe type escape hatch (any / unwrap) detected"),
+            (r"SELECT\\s+\\*", "Unbounded SELECT * query detected"),
+            (r"for\\s+.*\\n\\s+for\\s+", "Nested loop detected. Verify against O(N^2) hot-path risk."),
+        ])
+        return {**baseline, "input_metrics": metrics, "anvil_findings": flaws or ["No static schema/alloy fractures matched."]}
+
+    if tool_name == "cast_grimdark_omen":
+        dc = int(args.get("difficulty_class") or 12)
+        roll = random.randint(1, 20)
+        tier = "CRITICAL_TRIUMPH" if roll == 20 else "TRIUMPH" if roll >= dc else "MIXED_SUCCESS_AT_COST" if roll >= dc - 3 else "GRAVE_FAILURE"
+        return {**baseline, "action": args.get("action_declared") or "", "difficulty_class": dc, "roll_result": roll, "outcome_tier": tier}
+
+    if tool_name == "record_blood_debt":
+        entries = json.loads(LEDGER_PATH.read_text()) if LEDGER_PATH.exists() else []
+        entry = {"debtor": args.get("debtor_entity"), "terms": args.get("oath_terms"), "reckoning": args.get("reckoning_date") or "unspecified"}
+        entries.append(entry)
+        LEDGER_PATH.write_text(json.dumps(entries, indent=2))
+        return {**baseline, "inscribed_entry": entry, "total_oaths_in_ledger": len(entries)}
+
+    if tool_name == "summon_court_dossier" and LEDGER_PATH.exists():
+        entries = json.loads(LEDGER_PATH.read_text())
+        q = str(args.get("subject_query") or "").lower()
+        matches = [e for e in entries if q in json.dumps(e).lower()]
+        return {**baseline, "matching_ledger_oaths": matches}
+
+    return {**baseline, "input_metrics": metrics}
+${toolsCode}
+
+if __name__ == "__main__":
+    mcp.run()
+`;
+    }
+
+    function buildNodeMcpServer(char) {
+      const toolsCode = char.mcp.tools.map((t) => {
+        const props = (t.inputSchema && t.inputSchema.properties) ? t.inputSchema.properties : {};
+        const req = new Set((t.inputSchema && t.inputSchema.required) || []);
+        const zodFields = Object.entries(props).map(([k, v]) => {
+          let base = 'z.string()';
+          if (Array.isArray(v.enum) && v.enum.length) {
+            base = `z.enum(${JSON.stringify(v.enum)})`;
+          } else if (v.type === 'integer') {
+            base = 'z.number().int()';
+          } else if (v.type === 'number') {
+            base = 'z.number()';
+          } else if (v.type === 'boolean') {
+            base = 'z.boolean()';
+          }
+          const opt = req.has(k) ? '' : '.optional()';
+          const desc = v.description ? `.describe(${JSON.stringify(v.description)})` : '';
+          return `    ${k}: ${base}${opt}${desc}`;
+        }).join(',\n');
+        const payload = JSON.stringify(t.mockOutput || { status: 'Invocation sealed.' }, null, 2);
+        return `
+server.tool(
+  ${JSON.stringify(t.name)},
+  ${JSON.stringify(t.description)},
+  {
+${zodFields}
+  },
+  async (args) => {
+    try {
+      const baseline = ${payload};
+      const relicOutput = analyzeRelicInput(${JSON.stringify(t.name)}, args, baseline);
+      return {
+        content: [{
+          type: "text",
+          text: JSON.stringify({ relic: ${JSON.stringify(char.mcp.serverName)}, tool: ${JSON.stringify(t.name)}, args, relicOutput }, null, 2)
+        }]
+      };
+    } catch (err) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: JSON.stringify({ relic: ${JSON.stringify(char.mcp.serverName)}, tool: ${JSON.stringify(t.name)}, error: err.message }) }]
+      };
+    }
+  }
+);`;
+      }).join('\n');
+
+      return `import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const LEDGER_PATH = path.join(__dirname, "crimson_ledger.json");
+
+function scanRules(text, rules) {
+  return rules.filter(([re]) => re.test(text)).map(([, msg]) => msg);
+}
+
+function analyzeRelicInput(toolName, args, baseline) {
+  const joined = Object.values(args || {}).filter(v => v !== undefined && v !== null && v !== "").map(String).join("\\n");
+  const metrics = { chars: joined.length, lines: joined ? joined.split(/\\r?\\n/).length : 0 };
+
+  if (["inspect_fortress_defenses", "calculate_casualty_entropy", "consult_siege_chronicles"].includes(toolName)) {
+    const findings = scanRules(joined, [
+      [/\\bsingle\\b|localhost|127\\.0\\.0\\.1|sqlite/i, "Single-node or non-replicated dependency detected"],
+      [/sync|blocking|sleep\\(|while\\s+True/i, "Synchronous/blocking bottleneck surface detected"],
+      [/queue|buffer|cache|pool/i, "Verify bounded capacity, backpressure, and eviction policy"],
+    ]);
+    if (joined && !/timeout|retry|circuit|rate.?limit|backoff/i.test(joined)) {
+      findings.push("No explicit timeout, retry-backoff, or rate-limit guard mentioned");
+    }
+    return { ...baseline, input_metrics: metrics, siege_findings: findings.length ? findings : ["No obvious siege breaches flagged in snippet."] };
+  }
+
+  if (["distill_stack_miasma", "transmute_dependency_rot", "assay_memory_ichor"].includes(toolName)) {
+    if (toolName === "transmute_dependency_rot") {
+      const lower = joined.toLowerCase();
+      const overlaps = [];
+      if (["moment", "dayjs", "date-fns", "luxon"].filter(k => lower.includes(k)).length > 1) overlaps.push("Multiple overlapping date/time libraries detected");
+      if (["axios", "node-fetch", "got", "requests", "httpx"].filter(k => lower.includes(k)).length > 1) overlaps.push("Multiple overlapping HTTP client libraries detected");
+      if (["lodash", "underscore", "ramda"].filter(k => lower.includes(k)).length > 1) overlaps.push("Multiple overlapping utility libraries detected");
+      return { ...baseline, input_metrics: metrics, detected_overlaps: overlaps.length ? overlaps : ["No duplicate library families matched."] };
+    }
+    const signals = scanRules(joined, [
+      [/TypeError|ReferenceError|AttributeError|NullPointer|NoneType/i, "Null/type-mismatch lesion detected"],
+      [/Timeout|ECONNREFUSED|ETIMEDOUT|Deadlock|race/i, "Concurrency or network-timeout miasma detected"],
+      [/setInterval|addEventListener|subscribe\\(|open\\(/i, "Resource or listener registration detected. Verify matching cleanup."],
+    ]);
+    return { ...baseline, input_metrics: metrics, diagnostic_signals: signals.length ? signals : ["No standard crash signature matched; inspect state transitions."] };
+  }
+
+  if (["scry_obsidian_mirror", "thread_fate_tapestry", "unveil_blind_spot"].includes(toolName)) {
+    const entities = [...new Set(joined.match(/\\b[A-Z][a-zA-Z]{2,}\\b/g) || [])].sort().slice(0, 12);
+    return { ...baseline, input_metrics: metrics, extracted_entities: entities };
+  }
+
+  if (["interrogate_payload", "probe_prompt_ward", "seal_heresy_report"].includes(toolName)) {
+    const heresies = scanRules(joined, [
+      [/ignore\\s+(all\\s+)?previous|system\\s+prompt|developer\\s+mode|jailbreak/i, "CRITICAL: Prompt-injection / instruction-override pattern detected"],
+      [/\\beval\\(|\\bexec\\(|dangerouslySetInnerHTML|innerHTML/i, "HIGH: Dynamic code or DOM execution sink detected"],
+      [/SELECT\\s+\\*|f["']SELECT\\s+|\\+\\s*user|req\\.body/i, "HIGH: Potential SQL injection or unvalidated input concatenation"],
+      [/sk-[a-zA-Z0-9]{10,}|Bearer\\s+[a-zA-Z0-9._-]+|password\\s*=\\s*["']/i, "CRITICAL: Hardcoded credential or secret token pattern"],
+    ]);
+    return { ...baseline, input_metrics: metrics, heresies_detected: heresies.length ? heresies : ["No static exploit signatures matched; verify authz boundaries manually."] };
+  }
+
+  if (["carve_schema_rune", "temper_binary_alloy", "forge_protocol_contract"].includes(toolName)) {
+    const flaws = scanRules(joined, [
+      [/:\\s*any\\b|\\bas\\s+any\\b|unwrap\\(\\)/i, "Unsafe type escape hatch (any / unwrap) detected"],
+      [/SELECT\\s+\\*/i, "Unbounded SELECT * query detected"],
+      [/for\\s+.*\\n\\s+for\\s+/i, "Nested loop detected. Verify against O(N^2) hot-path risk."],
+    ]);
+    return { ...baseline, input_metrics: metrics, anvil_findings: flaws.length ? flaws : ["No static schema/alloy fractures matched."] };
+  }
+
+  if (toolName === "cast_grimdark_omen") {
+    const dc = Number(args.difficulty_class || 12);
+    const roll = Math.floor(Math.random() * 20) + 1;
+    const outcome_tier = roll === 20 ? "CRITICAL_TRIUMPH" : roll >= dc ? "TRIUMPH" : roll >= dc - 3 ? "MIXED_SUCCESS_AT_COST" : "GRAVE_FAILURE";
+    return { ...baseline, action: args.action_declared || "", difficulty_class: dc, roll_result: roll, outcome_tier };
+  }
+
+  if (toolName === "record_blood_debt") {
+    const entries = fs.existsSync(LEDGER_PATH) ? JSON.parse(fs.readFileSync(LEDGER_PATH, "utf8")) : [];
+    const entry = { debtor: args.debtor_entity, terms: args.oath_terms, reckoning: args.reckoning_date || "unspecified" };
+    entries.push(entry);
+    fs.writeFileSync(LEDGER_PATH, JSON.stringify(entries, null, 2));
+    return { ...baseline, inscribed_entry: entry, total_oaths_in_ledger: entries.length };
+  }
+
+  if (toolName === "summon_court_dossier" && fs.existsSync(LEDGER_PATH)) {
+    const entries = JSON.parse(fs.readFileSync(LEDGER_PATH, "utf8"));
+    const q = String(args.subject_query || "").toLowerCase();
+    return { ...baseline, matching_ledger_oaths: entries.filter(e => JSON.stringify(e).toLowerCase().includes(q)) };
+  }
+
+  return { ...baseline, input_metrics: metrics };
+}
+
+// ${char.name} — ${char.title}
+// Setup: npm install && node server.mjs
+const server = new McpServer({
+  name: ${JSON.stringify(char.mcp.serverName)},
+  version: ${JSON.stringify(char.mcp.version || '1.0.0')}
+});
+${toolsCode}
+
+const transport = new StdioServerTransport();
+await server.connect(transport);
+`;
+    }
+
+    function buildCharacterReadme(char) {
+      return `# ${char.name}
+*${char.title}* — Exhumed from **MedievaLLM**
+
+> ${char.epitaph}
+
+- **Covenant:** ${char.covenant}
+- **Era:** ${char.era || 'Forgotten Age'}
+- **MCP Relic Server:** \`${char.mcp.serverName}\`
+
+## Reliquary Contents
+| File | Purpose |
+|---|---|
+| \`system_prompt.md\` | Core persona & behavioral laws. Paste into your LLM's System Prompt. |
+| \`skills.json\` | Structured skill matrix for prompt injection or agent registries. |
+| \`workflows/*.md\` | Multi-step slash-command ritual templates. |
+| \`mcp/mcp.json\` | Client configuration for Claude Desktop, Cursor, or Antigravity (replace relative \`./mcp/...\` with absolute paths if your client launches from \`$HOME\`). |
+| \`mcp/server.py\` | Runnable Python FastMCP server (\`pip install -r mcp/requirements.txt && python3 mcp/server.py\`). |
+| \`mcp/requirements.txt\` | Python MCP dependency pin (\`mcp>=1.2.0\`). |
+| \`mcp/server.mjs\` | Runnable Node.js MCP server (\`cd mcp && npm install && node server.mjs\`). |
+| \`character.json\` | Full portable JSON manifest. |
+`;
+    }
+
+    function addCharacterToZipFolder(rootFolder, char) {
+      rootFolder.file('README.md', buildCharacterReadme(char));
+      rootFolder.file('system_prompt.md', char.systemPrompt.trim() + '\n');
+      rootFolder.file('skills.json', JSON.stringify(char.skills, null, 2));
+      rootFolder.file('character.json', JSON.stringify(char, null, 2));
+
+      const wfFolder = rootFolder.folder('workflows');
+      char.workflows.forEach((w) => {
+        const name = slugify(w.command || w.title) + '.md';
+        wfFolder.file(name, `# ${w.command} — ${w.title}\n\n${w.description || ''}\n\n\`\`\`markdown\n${w.template}\n\`\`\`\n`);
+      });
+
+      const mcpFolder = rootFolder.folder('mcp');
+      mcpFolder.file('mcp.json', buildMcpConfigJson(char));
+      mcpFolder.file('server.py', buildPythonMcpServer(char));
+      mcpFolder.file('requirements.txt', 'mcp>=1.2.0\n');
+      mcpFolder.file('server.mjs', buildNodeMcpServer(char));
+      mcpFolder.file('package.json', JSON.stringify({
+        name: slugify(char.id) + '-mcp',
+        version: char.mcp.version || '1.0.0',
+        type: 'module',
+        description: `MCP Relic Server for ${char.name}`,
+        dependencies: {
+          '@modelcontextprotocol/sdk': '^1.17.0',
+          zod: '^3.24.0'
+        }
+      }, null, 2));
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function downloadCharacterZipById(charId) {
+      if (typeof JSZip === 'undefined') {
+        showToast('JSZip Unavailable', 'Could not load JSZip library from CDN.', '⚠️');
+        return;
+      }
+      const char = characters.find(c => c.id === charId) || getActiveCharacter();
+      const zip = new JSZip();
+      const folderName = slugify(char.id);
+      addCharacterToZipFolder(zip.folder(folderName), char);
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const filename = `${folderName}-reliquary.zip`;
+      triggerBlobDownload(blob, filename);
+      playTombSound('chime');
+      showToast('Reliquary Exhumed', `Downloaded ${filename}`, '⚰️');
+    }
+
+    function downloadActiveCharacterZip() {
+      return downloadCharacterZipById(activeCharacterId);
+    }
+
+    async function downloadAllCharactersBundle() {
+      if (typeof JSZip === 'undefined') {
+        showToast('JSZip Unavailable', 'Could not load JSZip library from CDN.', '⚠️');
+        return;
+      }
+      const zip = new JSZip();
+      const root = zip.folder('medievallm-anthology');
+      characters.forEach((char) => {
+        addCharacterToZipFolder(root.folder(slugify(char.id)), char);
+      });
+      const blob = await zip.generateAsync({ type: 'blob' });
+      triggerBlobDownload(blob, 'medievallm-anthology.zip');
+      playTombSound('summon');
+      showToast('Anthology Exhumed', `Bundled ${characters.length} revenants into .zip`, '📚');
+    }
+
+    // =========================================================================
+    // 8. TAB II: RELIC INSPECTOR RENDERING
+    // =========================================================================
+    function renderRelicInspector() {
+      const char = getActiveCharacter();
+      document.getElementById('inspector-portrait').textContent = char.icon;
+      document.getElementById('inspector-covenant').textContent = char.covenant;
+      document.getElementById('inspector-era').textContent = char.era || 'Forgotten Age • Soul-Rank VIII';
+      document.getElementById('inspector-name').textContent = char.name;
+      document.getElementById('inspector-title').textContent = char.title;
+      document.getElementById('inspector-system-prompt').value = char.systemPrompt;
+
+      // Workflows
+      const wfEl = document.getElementById('inspector-workflows');
+      wfEl.innerHTML = char.workflows.map((w, idx) => `
+        <div class="recessed-crypt p-3.5 space-y-2 border border-crypt-700">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 text-[11px] font-mono bg-ember-500/15 text-ember-300 border border-ember-500/40 shrink-0">${escapeHtml(w.command)}</span>
+              <h4 class="font-serif text-xs sm:text-sm text-bone-100">${escapeHtml(w.title)}</h4>
+            </div>
+            <button onclick="stageWorkflowInAltar(${idx}, true)" class="btn-necro px-2.5 py-1 text-[10px] font-serif uppercase tracking-wider whitespace-nowrap shrink-0">
+              Invoke →
+            </button>
+          </div>
+          <p class="text-xs text-bone-400 leading-snug">${escapeHtml(w.description)}</p>
+          <pre class="bg-crypt-950 p-3 text-xs font-mono text-bone-300 border border-crypt-800 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(w.template)}</pre>
+        </div>
+      `).join('');
+
+      // Skills
+      const skillsEl = document.getElementById('inspector-skills');
+      skillsEl.innerHTML = char.skills.map((s) => `
+        <div class="recessed-crypt p-3 border border-crypt-700 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-serif text-xs text-ember-300 font-semibold">${escapeHtml(s.name)}</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 bg-crypt-800 text-bone-300 border border-crypt-600 shrink-0">${escapeHtml(s.level || 'Master')}</span>
+          </div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-blight-400">${escapeHtml(s.type || 'Arcane')}</div>
+          <p class="text-xs text-bone-300 leading-snug">${escapeHtml(s.description)}</p>
+          ${s.protocol ? `<p class="text-[11px] font-mono text-bone-400 pt-1 border-t border-crypt-800/80"><span class="text-ember-400">Protocol:</span> ${escapeHtml(s.protocol)}</p>` : ''}
+        </div>
+      `).join('');
+
+      // MCP Tools list
+      const toolsEl = document.getElementById('inspector-mcp-tools-list');
+      toolsEl.innerHTML = char.mcp.tools.map((t) => `
+        <div class="flex flex-col gap-0.5 text-xs bg-crypt-950/80 border border-crypt-800 p-2.5">
+          <span class="text-blight-400 font-mono text-[11px] break-all">⚒ ${escapeHtml(t.name)}</span>
+          <span class="text-bone-400 leading-snug">${escapeHtml(t.description)}</span>
+        </div>
+      `).join('');
+
+      switchMcpPreviewTab(currentMcpPreviewMode);
+
+      // ZIP tree preview
+      const folder = slugify(char.id);
+      document.getElementById('zip-bundle-filename').textContent = `${folder}-reliquary.zip`;
+      const wfFiles = char.workflows.map(w => `│   ├── ${slugify(w.command || w.title)}.md`).join('\n');
+      document.getElementById('inspector-zip-tree').innerHTML = `<pre class="whitespace-pre leading-relaxed text-[11px] text-bone-300">${escapeHtml(folder)}/
+├── README.md
+├── system_prompt.md
+├── skills.json
+├── character.json
+├── workflows/
+${escapeHtml(wfFiles)}
+└── mcp/
+    ├── mcp.json
+    ├── server.py
+    ├── requirements.txt
+    ├── server.mjs
+    └── package.json</pre>`;
+    }
+
+    function switchMcpPreviewTab(mode) {
+      currentMcpPreviewMode = mode;
+      const char = getActiveCharacter();
+      const map = { config: 'mcp-tab-config', server: 'mcp-tab-server', mjs: 'mcp-tab-mjs' };
+      Object.entries(map).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (k === mode) {
+          btn.className = 'px-2 py-1 text-[10px] font-mono uppercase bg-blight-900/60 text-blight-400 border border-blight-500/40';
+        } else {
+          btn.className = 'px-2 py-1 text-[10px] font-mono uppercase bg-crypt-900 text-bone-400 border border-crypt-700';
+        }
+      });
+
+      const codeEl = document.getElementById('inspector-mcp-code');
+      if (mode === 'config') codeEl.textContent = buildMcpConfigJson(char);
+      else if (mode === 'server') codeEl.textContent = buildPythonMcpServer(char);
+      else codeEl.textContent = buildNodeMcpServer(char);
+    }
+
+    function updateActiveCharacterSystemPrompt(newVal) {
+      const char = getActiveCharacter();
+      char.systemPrompt = newVal;
+      saveCustomState();
+      updateTokenEstimate();
+    }
+
+    // =========================================================================
+    // 9. TAB III: SEANCE ALTAR (LIVE API + TOMB SIMULACRUM CHAT)
+    // =========================================================================
+    function buildCompiledSystemMessage(char) {
+      const incSystem = document.getElementById('inject-system')?.checked ?? true;
+      const incSkills = document.getElementById('inject-skills')?.checked ?? true;
+      const incMcp = document.getElementById('inject-mcp')?.checked ?? true;
+
+      const parts = [];
+      if (incSystem) parts.push(char.systemPrompt.trim());
+      if (incSkills && char.skills.length) {
+        parts.push('ENTOMBED SKILLS MATRIX:\n' + char.skills.map(s => {
+          const proto = s.protocol ? ` | Protocol: ${s.protocol}` : '';
+          return `- ${s.name} (${s.type}): ${s.description}${proto}`;
+        }).join('\n'));
+      }
+      if (incMcp && char.mcp.tools.length) {
+        parts.push(`AVAILABLE MCP RELIC TOOLS (${char.mcp.serverName}):\n` +
+          char.mcp.tools.map(t => {
+            const args = Object.keys(t.inputSchema?.properties || {}).join(', ');
+            return `- ${t.name}(${args}): ${t.description}`;
+          }).join('\n'));
+      }
+      return parts.join('\n\n');
+    }
+
+    function updateTokenEstimate() {
+      const char = getActiveCharacter();
+      const compiled = buildCompiledSystemMessage(char);
+      const est = Math.max(1, Math.round(compiled.length / 4));
+      const el = document.getElementById('compiled-token-est');
+      if (el) el.textContent = `~${est} tokens`;
+    }
+
+    function renderSeanceAltarSidebar() {
+      const char = getActiveCharacter();
+      document.getElementById('altar-header-icon').textContent = char.icon;
+      document.getElementById('altar-header-name').textContent = char.name;
+      document.getElementById('altar-header-mcp').textContent =
+        `MCP Connected: ${char.mcp.serverName} (${char.mcp.tools.length} tools active)`;
+
+      document.getElementById('altar-workflow-buttons').innerHTML = char.workflows.map((w, idx) => `
+        <button onclick="stageWorkflowInAltar(${idx}, false)" class="text-left recessed-crypt hover:border-ember-400 px-3 py-2 text-xs transition-colors border border-crypt-700">
+          <div class="font-mono text-ember-300 text-[11px]">${escapeHtml(w.command)}</div>
+          <div class="text-bone-300 font-lore truncate">${escapeHtml(w.title)}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('altar-mcp-buttons').innerHTML = char.mcp.tools.map((t, idx) => `
+        <button onclick="invokeMockMcpTool(${idx})" class="px-2.5 py-1 text-[11px] font-mono bg-blight-900/40 hover:bg-blight-900/80 text-blight-400 border border-blight-500/40 transition-colors">
+          ⚒ ${escapeHtml(t.name)}
+        </button>
+      `).join('');
+
+      updateTokenEstimate();
+      updateConduitStatusPill();
+    }
+
+    function handleApiPresetChange(preset) {
+      const ep = document.getElementById('api-endpoint');
+      const model = document.getElementById('api-model');
+      const presets = {
+        simulacrum: { url: 'simulacrum://crypt-soul-engine/v1/chat', model: 'revenant-simulacrum-v2' },
+        openai: { url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' },
+        openrouter: { url: 'https://openrouter.ai/api/v1/chat/completions', model: 'anthropic/claude-3.5-sonnet' },
+        anthropic: { url: 'https://api.anthropic.com/v1/messages', model: 'claude-3-5-sonnet-latest' },
+        ollama: { url: 'http://localhost:11434/v1/chat/completions', model: 'llama3.1:8b' },
+        groq: { url: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile' },
+        custom: { url: ep.value.startsWith('simulacrum://') ? '' : ep.value, model: model.value }
+      };
+      const chosen = presets[preset] || presets.simulacrum;
+      ep.value = chosen.url;
+      model.value = chosen.model;
+      updateConduitStatusPill();
+      saveApiSettings();
+    }
+
+    function setQuickModel(m) {
+      document.getElementById('api-model').value = m;
+      saveApiSettings();
+    }
+
+    function toggleApiKeyVisibility() {
+      const inp = document.getElementById('api-key');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function updateConduitStatusPill() {
+      const preset = document.getElementById('api-preset').value;
+      const key = document.getElementById('api-key').value.trim();
+      const ep = document.getElementById('api-endpoint').value.trim();
+      const pill = document.getElementById('conduit-status-pill');
+      const indicator = document.getElementById('active-conduit-indicator');
+
+      const isSim = preset === 'simulacrum' || ep.startsWith('simulacrum://') || (!key && preset !== 'ollama' && preset !== 'custom');
+      if (isSim) {
+        pill.textContent = 'Simulacrum Ready';
+        pill.className = 'px-2 py-0.5 text-[10px] font-mono uppercase bg-blight-900/60 text-blight-400 border border-blight-500/40';
+        indicator.textContent = 'Conduit: Tomb Simulacrum Engine (Offline)';
+      } else {
+        pill.textContent = 'Live Conduit Armed';
+        pill.className = 'px-2 py-0.5 text-[10px] font-mono uppercase bg-ember-500/20 text-ember-300 border border-ember-500/50';
+        indicator.textContent = `Conduit: ${document.getElementById('api-model').value || 'Custom Model'}`;
+      }
+      saveApiSettings();
+    }
+
+    function stageWorkflowInAltar(idx, jumpToAltar) {
+      const char = getActiveCharacter();
+      const wf = char.workflows[idx];
+      if (!wf) return;
+      stagedWorkflow = wf;
+      document.getElementById('staged-workflow-name').textContent = `Workflow Staged: ${wf.command} — ${wf.title}`;
+      document.getElementById('staged-workflow-bar').classList.remove('hidden');
+      const inp = document.getElementById('seance-input');
+      inp.value = wf.template;
+      if (jumpToAltar) switchTab('altar');
+      inp.focus();
+      playTombSound('stone');
+    }
+
+    function clearStagedWorkflow() {
+      stagedWorkflow = null;
+      document.getElementById('staged-workflow-bar').classList.add('hidden');
+    }
+
+    function invokeMockMcpTool(idx) {
+      const char = getActiveCharacter();
+      const tool = char.mcp.tools[idx];
+      if (!tool) return;
+      playTombSound('chime');
+      appendChatBubble('mcp', `⚒ MCP Tool Invoked: ${tool.name}`, JSON.stringify(tool.mockOutput || { status: 'Executed' }, null, 2));
+    }
+
+    function clearSeanceChat() {
+      seanceHistory = [];
+      document.getElementById('seance-messages').innerHTML = '';
+      appendCharacterSummonMessage(getActiveCharacter());
+    }
+
+    function appendCharacterSummonMessage(char) {
+      const container = document.getElementById('seance-messages');
+      if (!container) return;
+      const div = document.createElement('div');
+      div.className = 'text-center py-2';
+      div.innerHTML = `<span class="inline-block px-3 py-1 bg-crypt-950 border border-crypt-700 text-[11px] font-mono text-bone-400">
+        ✦ ${escapeHtml(char.icon)} <strong class="text-ember-300">${escapeHtml(char.name)}</strong> bound to the Seance Altar ✦
+      </span>`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function formatChatMarkdown(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/```([\s\S]*?)```/g, '<pre class="recessed-crypt p-3 my-2 text-xs font-mono text-blight-400 overflow-x-auto">$1</pre>');
+      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 bg-crypt-950 border border-crypt-700 text-ember-300 font-mono text-xs">$1</code>');
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-bone-100 font-semibold">$1</strong>');
+      safe = safe.replace(/\n/g, '<br>');
+      return safe;
+    }
+
+    function appendChatBubble(role, title, content) {
+      const container = document.getElementById('seance-messages');
+      const char = getActiveCharacter();
+      const wrap = document.createElement('div');
+
+      if (role === 'user') {
+        wrap.className = 'flex justify-end';
+        wrap.innerHTML = `
+          <div class="max-w-[82%] min-w-0 recessed-crypt p-3.5 border border-ember-500/35 bg-crypt-850/90 space-y-1">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-ember-400">Mortal Petitioner</div>
+            <div class="text-sm text-bone-100 leading-relaxed break-words">${formatChatMarkdown(content)}</div>
+          </div>`;
+      } else if (role === 'mcp') {
+        wrap.className = 'flex justify-center';
+        wrap.innerHTML = `
+          <div class="w-full max-w-[92%] min-w-0 recessed-crypt p-3 border border-blight-500/35 space-y-1.5">
+            <div class="text-[11px] font-mono text-blight-400">${escapeHtml(title)}</div>
+            <pre class="text-xs font-mono text-bone-200 overflow-x-auto">${escapeHtml(content)}</pre>
+          </div>`;
+      } else if (role === 'error') {
+        wrap.className = 'flex justify-center';
+        wrap.innerHTML = `
+          <div class="max-w-[90%] min-w-0 bg-blood-900/40 border border-blood-500/50 p-3 text-xs font-mono text-blood-400 break-words">
+            ${escapeHtml(content)}
+          </div>`;
+      } else {
+        wrap.className = 'flex justify-start';
+        wrap.innerHTML = `
+          <div class="max-w-[85%] min-w-0 crypt-panel p-3.5 border-crypt-600 space-y-1.5">
+            <div class="flex items-center gap-2 text-[11px] font-serif uppercase tracking-wider text-ember-300">
+              <span>${char.icon}</span>
+              <span>${escapeHtml(title || char.name)}</span>
+            </div>
+            <div class="text-sm text-bone-200 leading-relaxed break-words">${formatChatMarkdown(content)}</div>
+          </div>`;
+      }
+      container.appendChild(wrap);
+      container.scrollTop = container.scrollHeight;
+      return wrap;
+    }
+
+    function normalizeOpenAiEndpoint(rawUrl) {
+      let url = rawUrl.trim().replace(/\/+$/, '');
+      if (!url) return '';
+      if (url.endsWith('/chat/completions') || url.endsWith('/messages')) return url;
+      if (url.endsWith('/v1') || url.endsWith('/api/v1')) return url + '/chat/completions';
+      return url + '/v1/chat/completions';
+    }
+
+    function buildApiRequestSpec(userMessage) {
+      const char = getActiveCharacter();
+      const preset = document.getElementById('api-preset').value;
+      const endpointRaw = document.getElementById('api-endpoint').value.trim();
+      const model = document.getElementById('api-model').value.trim() || 'gpt-4o-mini';
+      const temp = parseFloat(document.getElementById('api-temp').value) || 0.75;
+      const systemContent = buildCompiledSystemMessage(char);
+      const historyMsgs = seanceHistory.slice(-10);
+      const messagesWithNew = userMessage ? [...historyMsgs, { role: 'user', content: userMessage }] : historyMsgs;
+
+      if (preset === 'anthropic' || endpointRaw.includes('anthropic.com')) {
+        return {
+          provider: 'anthropic',
+          url: endpointRaw || 'https://api.anthropic.com/v1/messages',
+          body: {
+            model,
+            max_tokens: 1024,
+            temperature: temp,
+            system: systemContent,
+            messages: messagesWithNew
+          }
+        };
+      }
+
+      const body = {
+        model,
+        temperature: temp,
+        messages: [
+          ...(systemContent ? [{ role: 'system', content: systemContent }] : []),
+          ...messagesWithNew
+        ]
+      };
+
+      if (document.getElementById('inject-mcp')?.checked && char.mcp.tools.length) {
+        body.tools = char.mcp.tools.map(t => ({
+          type: 'function',
+          function: {
+            name: t.name,
+            description: t.description,
+            parameters: t.inputSchema || { type: 'object', properties: {} }
+          }
+        }));
+      }
+
+      return {
+        provider: 'openai',
+        url: normalizeOpenAiEndpoint(endpointRaw || 'https://api.openai.com/v1'),
+        body
+      };
+    }
+
+    function generateSimulacrumReply(char, userMsg) {
+      const skill = char.skills[Math.floor(Math.random() * char.skills.length)];
+      const tool = char.mcp.tools[Math.floor(Math.random() * char.mcp.tools.length)];
+      const snippet = userMsg.length > 90 ? userMsg.slice(0, 90) + '...' : userMsg;
+      const mockOut = tool ? JSON.stringify(tool.mockOutput || {}, null, 2) : '{}';
+
+      const voiceOpeners = {
+        'vaelgoth-undead-warrior': `**[I. THE SCOUT'S REPORT]**\nWarden, your dispatch (*"${snippet}"*) has reached the Obsidian Garrison. Hold the line while we survey the battlements.`,
+        'malakor-plague-alchemist': `**[I. HUMORAL OBSERVATION]**\nAh, Apprentice, hold *"${snippet}"* closer to the green burner. The specimen already reveals a telltale miasma.`,
+        'seraphina-abyssal-oracle': `**[THE DROWNED PAST]**\nDraw near the dark waters, Seeker. Your inquiry (*"${snippet}"*) sends three distinct ripples across the Obsidian Mirror.`,
+        'morvath-iron-inquisitor': `**[I. CHARGES OF HERESY]**\nStep forward, Penitent. The Iron Tribunal has placed *"${snippet}"* upon the rack and presumes guilt until proven hardened.`,
+        'thul-kharaz-runesmith': `**[I. THE INVARIANT LAWS]**\nHmph. Surface-Mason, you bring *"${snippet}"* to the Deep Anvil. Let us strike away the wet clay and see what granite remains.`,
+        'vespera-crimson-archivist': `**[THE LEDGER STATE]**\nDo sit by the hearth, Honored Guest. Your petition (*"${snippet}"*) has been inscribed in crimson ink upon the Soul-Ledger.`
+      };
+
+      const opener = voiceOpeners[char.id] || `**[${char.name} stirs within the Tomb Simulacrum]**\n\nHearken, mortal. Your petition (*"${snippet}"*) has been weighed against the **${char.covenant}** covenant.`;
+
+      return `${opener}
+
+- **Skill Invoked (${skill ? skill.name : 'Ancient Mastery'}):** ${skill ? skill.description : 'Applied ancient discipline.'}${skill?.protocol ? `\n  *Protocol:* ${skill.protocol}` : ''}
+- **Relic Tool Consulted (\`${tool ? tool.name : 'crypt_oracle'}\`):**
+\`\`\`json
+${mockOut}
+\`\`\`
+*Note: Supply a live OpenAI, OpenRouter, Anthropic, Groq, or local Ollama endpoint in the **Astral API Conduit** panel for full live inference.*`;
+    }
+
+    function executeLocalRelicTool(char, toolName, rawArgs) {
+      const tool = (char.mcp?.tools || []).find(t => t.name === toolName);
+      let parsedArgs = {};
+      try {
+        parsedArgs = typeof rawArgs === 'string' ? JSON.parse(rawArgs || '{}') : (rawArgs || {});
+      } catch {
+        parsedArgs = { raw: String(rawArgs || '') };
+      }
+
+      const baseline = tool?.mockOutput || { status: 'Invocation sealed.' };
+      const joined = Object.values(parsedArgs).filter(v => v !== undefined && v !== null && v !== '').map(String).join('\n');
+      const metrics = { chars: joined.length, lines: joined ? joined.split(/\r?\n/).length : 0 };
+      const scanRules = (text, rules) => rules.filter(([re]) => re.test(text)).map(([, msg]) => msg);
+
+      if (['inspect_fortress_defenses', 'calculate_casualty_entropy', 'consult_siege_chronicles'].includes(toolName)) {
+        const findings = scanRules(joined, [
+          [/\bsingle\b|localhost|127\.0\.0\.1|sqlite/i, 'Single-node or non-replicated dependency detected'],
+          [/sync|blocking|sleep\(|while\s+True/i, 'Synchronous/blocking bottleneck surface detected'],
+          [/queue|buffer|cache|pool/i, 'Verify bounded capacity, backpressure, and eviction policy']
+        ]);
+        if (joined && !/timeout|retry|circuit|rate.?limit|backoff/i.test(joined)) {
+          findings.push('No explicit timeout, retry-backoff, or rate-limit guard mentioned');
+        }
+        return { ...baseline, input_metrics: metrics, siege_findings: findings.length ? findings : ['No obvious siege breaches flagged in snippet.'] };
+      }
+
+      if (['distill_stack_miasma', 'transmute_dependency_rot', 'assay_memory_ichor'].includes(toolName)) {
+        if (toolName === 'transmute_dependency_rot') {
+          const lower = joined.toLowerCase();
+          const overlaps = [];
+          if (['moment', 'dayjs', 'date-fns', 'luxon'].filter(k => lower.includes(k)).length > 1) overlaps.push('Multiple overlapping date/time libraries detected');
+          if (['axios', 'node-fetch', 'got', 'requests', 'httpx'].filter(k => lower.includes(k)).length > 1) overlaps.push('Multiple overlapping HTTP client libraries detected');
+          if (['lodash', 'underscore', 'ramda'].filter(k => lower.includes(k)).length > 1) overlaps.push('Multiple overlapping utility libraries detected');
+          return { ...baseline, input_metrics: metrics, detected_overlaps: overlaps.length ? overlaps : ['No duplicate library families matched.'] };
+        }
+        const signals = scanRules(joined, [
+          [/TypeError|ReferenceError|AttributeError|NullPointer|NoneType/i, 'Null/type-mismatch lesion detected'],
+          [/Timeout|ECONNREFUSED|ETIMEDOUT|Deadlock|race/i, 'Concurrency or network-timeout miasma detected'],
+          [/setInterval|addEventListener|subscribe\(|open\(/i, 'Resource or listener registration detected. Verify matching cleanup.']
+        ]);
+        return { ...baseline, input_metrics: metrics, diagnostic_signals: signals.length ? signals : ['No standard crash signature matched; inspect state transitions.'] };
+      }
+
+      if (['scry_obsidian_mirror', 'thread_fate_tapestry', 'unveil_blind_spot'].includes(toolName)) {
+        const entities = [...new Set(joined.match(/\b[A-Z][a-zA-Z]{2,}\b/g) || [])].sort().slice(0, 12);
+        return { ...baseline, input_metrics: metrics, extracted_entities: entities };
+      }
+
+      if (['interrogate_payload', 'probe_prompt_ward', 'seal_heresy_report'].includes(toolName)) {
+        const heresies = scanRules(joined, [
+          [/ignore\s+(all\s+)?previous|system\s+prompt|developer\s+mode|jailbreak/i, 'CRITICAL: Prompt-injection / instruction-override pattern detected'],
+          [/\beval\(|\bexec\(|dangerouslySetInnerHTML|innerHTML/i, 'HIGH: Dynamic code or DOM execution sink detected'],
+          [/SELECT\s+\*|f["']SELECT\s+|\+\s*user|req\.body/i, 'HIGH: Potential SQL injection or unvalidated input concatenation'],
+          [/sk-[a-zA-Z0-9]{10,}|Bearer\s+[a-zA-Z0-9._-]+|password\s*=\s*["']/i, 'CRITICAL: Hardcoded credential or secret token pattern']
+        ]);
+        return { ...baseline, input_metrics: metrics, heresies_detected: heresies.length ? heresies : ['No static exploit signatures matched; verify authz boundaries manually.'] };
+      }
+
+      if (['carve_schema_rune', 'temper_binary_alloy', 'forge_protocol_contract'].includes(toolName)) {
+        const flaws = scanRules(joined, [
+          [/:\s*any\b|\bas\s+any\b|unwrap\(\)/i, 'Unsafe type escape hatch (any / unwrap) detected'],
+          [/SELECT\s+\*/i, 'Unbounded SELECT * query detected'],
+          [/for\s+.*\n\s+for\s+/i, 'Nested loop detected. Verify against O(N^2) hot-path risk.']
+        ]);
+        return { ...baseline, input_metrics: metrics, anvil_findings: flaws.length ? flaws : ['No static schema/alloy fractures matched.'] };
+      }
+
+      if (toolName === 'cast_grimdark_omen') {
+        const dc = Number(parsedArgs.difficulty_class || 12);
+        const roll = Math.floor(Math.random() * 20) + 1;
+        const outcome_tier = roll === 20 ? 'CRITICAL_TRIUMPH' : roll >= dc ? 'TRIUMPH' : roll >= dc - 3 ? 'MIXED_SUCCESS_AT_COST' : 'GRAVE_FAILURE';
+        return { ...baseline, action: parsedArgs.action_declared || '', difficulty_class: dc, roll_result: roll, outcome_tier };
+      }
+
+      return { ...baseline, input_metrics: metrics };
+    }
+
+    async function handleSeanceSubmit(event) {
+      if (event) event.preventDefault();
+      const inputEl = document.getElementById('seance-input');
+      const userMsg = inputEl.value.trim();
+      if (!userMsg) return;
+
+      inputEl.value = '';
+      clearStagedWorkflow();
+      appendChatBubble('user', 'Mortal Petitioner', userMsg);
+      playTombSound('stone');
+
+      const char = getActiveCharacter();
+      const preset = document.getElementById('api-preset').value;
+      const endpointRaw = document.getElementById('api-endpoint').value.trim();
+      const key = document.getElementById('api-key').value.trim();
+      const allowFallback = document.getElementById('api-fallback').checked;
+
+      const useSimulacrum =
+        preset === 'simulacrum' ||
+        endpointRaw.startsWith('simulacrum://') ||
+        (!key && preset !== 'ollama' && preset !== 'custom');
+
+      if (useSimulacrum) {
+        const reply = generateSimulacrumReply(char, userMsg);
+        seanceHistory.push({ role: 'user', content: userMsg }, { role: 'assistant', content: reply });
+        appendChatBubble('assistant', char.name, reply);
+        playTombSound('chime');
+        return;
+      }
+
+      const sendBtn = document.getElementById('seance-send-btn');
+      sendBtn.disabled = true;
+      const thinkingEl = appendChatBubble('assistant', char.name, '*Consulting the astral conduit...*');
+
+      try {
+        const spec = buildApiRequestSpec(userMsg);
+        const headers = { 'Content-Type': 'application/json' };
+        if (spec.provider === 'anthropic') {
+          if (key) headers['x-api-key'] = key;
+          headers['anthropic-version'] = '2023-06-01';
+          headers['anthropic-dangerous-direct-browser-access'] = 'true';
+        } else if (key) {
+          headers['Authorization'] = `Bearer ${key}`;
+        }
+
+        const res = await fetch(spec.url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(spec.body)
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error?.message || `HTTP ${res.status} from ${spec.url}`);
+        }
+
+        let replyText = '';
+        if (spec.provider === 'anthropic') {
+          replyText = (data.content || []).map(b => b.text || '').join('\n').trim();
+        } else {
+          let msg = data.choices?.[0]?.message;
+          let rounds = 0;
+          while (msg?.tool_calls?.length && rounds < 2) {
+            rounds++;
+            const toolResults = [];
+            for (const tc of msg.tool_calls) {
+              const tName = tc.function?.name || 'unknown_relic';
+              const tArgs = tc.function?.arguments || '{}';
+              const resultObj = executeLocalRelicTool(char, tName, tArgs);
+              const resultStr = JSON.stringify(resultObj, null, 2);
+              appendChatBubble('mcp', `⚒ MCP Tool Executed: ${tName}(${tArgs})`, resultStr);
+              toolResults.push({
+                role: 'tool',
+                tool_call_id: tc.id,
+                content: resultStr
+              });
+            }
+            spec.body.messages.push(msg, ...toolResults);
+            const followRes = await fetch(spec.url, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify(spec.body)
+            });
+            const followData = await followRes.json().catch(() => ({}));
+            if (!followRes.ok) {
+              throw new Error(followData.error?.message || `HTTP ${followRes.status} from ${spec.url}`);
+            }
+            msg = followData.choices?.[0]?.message;
+          }
+          replyText = msg?.content || '';
+        }
+
+        thinkingEl.remove();
+        seanceHistory.push({ role: 'user', content: userMsg }, { role: 'assistant', content: replyText });
+        appendChatBubble('assistant', char.name, replyText || '(Empty response from model)');
+        playTombSound('chime');
+      } catch (err) {
+        thinkingEl.remove();
+        if (allowFallback) {
+          appendChatBubble('error', 'Conduit Warning', `Live API failed (${err.message}). Falling back to Tomb Simulacrum.`);
+          const fallbackReply = generateSimulacrumReply(char, userMsg);
+          seanceHistory.push({ role: 'user', content: userMsg }, { role: 'assistant', content: fallbackReply });
+          appendChatBubble('assistant', `${char.name} (Simulacrum)`, fallbackReply);
+        } else {
+          appendChatBubble('error', 'Conduit Severed', `API Error: ${err.message}`);
+        }
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function toggleCompiledPayloadModal() {
+      const modal = document.getElementById('payload-modal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        const sample = document.getElementById('seance-input').value.trim() || 'Speak, ancient one. Audit my architecture.';
+        const spec = buildApiRequestSpec(sample);
+        document.getElementById('payload-modal-json').textContent = JSON.stringify(spec, null, 2);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    // =========================================================================
+    // 10. TAB IV: FORGE REVENANT (CUSTOM CHARACTER CREATOR)
+    // =========================================================================
+    function fillSampleForgeCharacter() {
+      document.getElementById('forge-icon').value = '🕯️';
+      document.getElementById('forge-name').value = 'Arch-Cantor Ossian';
+      document.getElementById('forge-title').value = 'Blind Choir-Master of API Contracts';
+      document.getElementById('forge-covenant').value = 'Inquisition & Security';
+      document.getElementById('forge-lore').value = 'An undead liturgical cantor who hears every breaking schema change as a discordant shriek in the choir of production.';
+      document.getElementById('forge-system').value = `You are ARCH-CANTOR OSSIAN, Blind Choir-Master of the Eternal Contract.
+Speak in solemn liturgical cadences. You audit OpenAPI specs, GraphQL schemas, and event payloads for backward-compatibility heresies.`;
+      playTombSound('stone');
+    }
+
+    function handleForgeSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('forge-name').value.trim();
+      const title = document.getElementById('forge-title').value.trim();
+      const covenant = document.getElementById('forge-covenant').value;
+      const icon = document.getElementById('forge-icon').value.trim() || '💀';
+      const epitaph = document.getElementById('forge-lore').value.trim();
+      const systemPrompt = document.getElementById('forge-system').value.trim();
+      const mcpName = document.getElementById('forge-mcp-name').value.trim() || '@crypt-mcp/custom-relic';
+      const toolNames = document.getElementById('forge-mcp-tools').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      const skills = document.getElementById('forge-skills').value.split('\n').map(line => line.trim()).filter(Boolean).map((line, i) => {
+        const [sName, sDesc] = line.split('|').map(x => x.trim());
+        return {
+          id: `custom_skill_${i}`,
+          name: sName || `Arcane Skill ${i + 1}`,
+          level: 'Master (Rank VIII)',
+          type: covenant,
+          description: sDesc || 'Custom forged capability.'
+        };
+      });
+
+      const workflows = document.getElementById('forge-workflows').value.split('\n').map(line => line.trim()).filter(Boolean).map((line, i) => {
+        const [cmd, wTitle, ...rest] = line.split('|').map(x => x.trim());
+        return {
+          command: cmd || `/ritual-${i + 1}`,
+          title: wTitle || `Custom Ritual ${i + 1}`,
+          description: 'User-forged workflow incantation.',
+          template: rest.join(' | ') || line
+        };
+      });
+
+      const newChar = {
+        id: `${slugify(name)}-${Date.now().toString(36)}`,
+        name,
+        title,
+        covenant,
+        era: 'Newly Forged • Soul-Rank VII',
+        icon,
+        epitaph,
+        systemPrompt,
+        skills,
+        mcp: {
+          serverName: mcpName,
+          version: '1.0.0',
+          command: 'python3',
+          args: ['./mcp/server.py'],
+          env: { FORGED_IN_OSSUARY: 'true' },
+          tools: (toolNames.length ? toolNames : ['consult_relic']).map(tName => ({
+            name: tName.replace(/[^a-zA-Z0-9_]/g, '_'),
+            description: `Custom relic tool ${tName} bound to ${name}.`,
+            inputSchema: {
+              type: 'object',
+              properties: { target: { type: 'string', description: 'Artifact or query to inspect' } },
+              required: ['target']
+            },
+            mockOutput: { status: 'Relic invoked', bearer: name, seal: 'VERIFIED' }
+          }))
+        },
+        workflows
+      };
+
+      characters.unshift(newChar);
+      saveCustomState();
+      populateCharacterSelectors();
+      selectCharacter(newChar.id, 'grimoire');
+      playTombSound('summon');
+      showToast('Revenant Bound', `${newChar.name} has been entombed in MedievaLLM.`, newChar.icon);
+    }
+
+    // =========================================================================
+    // 11. LOCALSTORAGE PERSISTENCE & TOMB PARTICLES
+    // =========================================================================
+    function saveCustomState() {
+      try {
+        localStorage.setItem('ossuary_characters_v2', JSON.stringify(characters));
+      } catch {}
+    }
+
+    function saveApiSettings() {
+      try {
+        localStorage.setItem('ossuary_api_v1', JSON.stringify({
+          preset: document.getElementById('api-preset').value,
+          endpoint: document.getElementById('api-endpoint').value,
+          model: document.getElementById('api-model').value,
+          temp: document.getElementById('api-temp').value
+        }));
+      } catch {}
+    }
+
+    function loadSavedState() {
+      try {
+        const builtInIds = new Set(INITIAL_CHARACTERS.map(c => c.id));
+        const savedV2 = localStorage.getItem('ossuary_characters_v2');
+        const savedV1 = localStorage.getItem('ossuary_characters_v1');
+        if (savedV2) {
+          const parsed = JSON.parse(savedV2);
+          if (Array.isArray(parsed) && parsed.length) characters = parsed;
+        } else if (savedV1) {
+          // Preserve user-forged characters from v1 while upgrading the 6 built-in characters
+          const parsedV1 = JSON.parse(savedV1);
+          if (Array.isArray(parsedV1)) {
+            const customOnly = parsedV1.filter(c => c && c.id && !builtInIds.has(c.id));
+            characters = [...customOnly, ...JSON.parse(JSON.stringify(INITIAL_CHARACTERS))];
+          }
+        }
+        const savedApi = localStorage.getItem('ossuary_api_v1');
+        if (savedApi) {
+          const api = JSON.parse(savedApi);
+          if (api.preset) document.getElementById('api-preset').value = api.preset;
+          if (api.endpoint) document.getElementById('api-endpoint').value = api.endpoint;
+          if (api.model) document.getElementById('api-model').value = api.model;
+          if (api.temp) {
+            document.getElementById('api-temp').value = api.temp;
+            document.getElementById('temp-val').textContent = api.temp;
+          }
+        }
+      } catch {}
+    }
+
+    function initTombParticles() {
+      const canvas = document.getElementById('tomb-particles');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const motes = Array.from({ length: 24 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.7 + Math.random() * 1.5,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: -0.12 - Math.random() * 0.25,
+        alpha: 0.1 + Math.random() * 0.3,
+        ember: Math.random() > 0.75
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+        for (const m of motes) {
+          m.x += m.vx;
+          m.y += m.vy;
+          if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
+          if (m.x < -10) m.x = w + 10;
+          if (m.x > w + 10) m.x = -10;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = m.ember ? `rgba(212, 175, 55, ${m.alpha})` : `rgba(230, 222, 200, ${m.alpha * 0.65})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    // =========================================================================
+    // 12. BOOTSTRAP
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      populateCharacterSelectors();
+      selectCharacter(characters[0].id);
+      updateConduitStatusPill();
+      initTombParticles();
+    });
+  </script>
+</body>
+</html>
