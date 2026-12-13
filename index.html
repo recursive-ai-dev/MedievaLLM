@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MedievaLLM — a dark-fantasy vault of LLM personas with system prompts, skill matrices, runnable MCP servers, and workflow rituals. Test in chat or download .zip reliquaries." />
+  <meta name="theme-color" content="#070609" />
   <title>MedievaLLM — Ancient Tomb of LLM Revenants & MCP Relics</title>
   <!-- Google Fonts for Medieval Tomb Typography & Crisp UI -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,8 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- JSZip for client-side .zip packaging -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- JSZip for client-side .zip packaging (SRI-verified pin) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js" integrity="sha512-/ICos1xr6gGjsbC2d7Z6D0hmKAnNbkCv5Pp803Q75xgHowbEcgI4CVOHMHUux/ZorCuod6dzuJOjfNoCKV0tRw==" crossorigin="anonymous"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -264,7 +266,7 @@
   <div class="tomb-fog tomb-fog-a"></div>
   <div class="tomb-fog tomb-fog-b"></div>
   <div class="tomb-vignette"></div>
-  <canvas id="tomb-particles" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
+  <canvas id="tomb-particles" class="fixed inset-0 pointer-events-none z-0 opacity-60" aria-hidden="true"></canvas>
 
   <!-- Ambient Top Vignette & Torch Bar -->
   <div class="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-ember-500/60 to-transparent z-50"></div>
@@ -454,7 +456,8 @@
             type="text" 
             id="vault-search" 
             oninput="renderCharacterGrid()"
-            placeholder="Search revenants, skills, MCP..." 
+            placeholder="Search revenants, skills, MCP..."
+            aria-label="Search revenants, skills, and MCP servers"
             class="w-full recessed-crypt px-3 py-1.5 pl-8 text-xs text-bone-100 placeholder-bone-500 focus:outline-none focus:border-ember-500"
           />
           <svg class="w-3.5 h-3.5 text-bone-500 absolute left-2.5 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -505,7 +508,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-          <select id="inspector-char-select" onchange="selectCharacter(this.value)" class="recessed-crypt px-3 py-2 text-xs font-serif text-bone-200 border border-crypt-600 focus:outline-none focus:border-ember-400 max-w-xs w-full sm:w-auto truncate">
+          <select id="inspector-char-select" onchange="selectCharacter(this.value)" aria-label="Select revenant to inspect" class="recessed-crypt px-3 py-2 text-xs font-serif text-bone-200 border border-crypt-600 focus:outline-none focus:border-ember-400 max-w-xs w-full sm:w-auto truncate">
             <!-- Populated by JS -->
           </select>
 
@@ -677,7 +680,7 @@
               </button>
             </div>
 
-            <select id="altar-char-select" onchange="selectCharacter(this.value)" class="w-full recessed-crypt px-2.5 py-2 text-xs font-serif text-bone-100 border border-ember-600/40 focus:outline-none focus:border-ember-400 truncate">
+            <select id="altar-char-select" onchange="selectCharacter(this.value)" aria-label="Select summoned entity" class="w-full recessed-crypt px-2.5 py-2 text-xs font-serif text-bone-100 border border-ember-600/40 focus:outline-none focus:border-ember-400 truncate">
               <!-- Populated by JS -->
             </select>
 
@@ -1020,7 +1023,7 @@ Oath of Iron | Responds with terse, medieval gravitas and zero filler</textarea>
   </div>
 
   <!-- TOAST NOTIFICATION STONE -->
-  <div id="tomb-toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+  <div id="tomb-toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
     <div class="stone-slab px-5 py-3.5 border border-ember-400 flex items-center gap-3 shadow-2xl">
       <span id="toast-icon" class="text-ember-400 text-lg">⚱️</span>
       <div>
@@ -1038,7 +1041,7 @@ Oath of Iron | Responds with terse, medieval gravitas and zero filler</textarea>
         <span>MedievaLLM — Ancient Dark Fantasy LLM Persona &amp; MCP Reliquary</span>
       </div>
       <div class="font-mono text-[11px] text-bone-400">
-        All `.zip` packages generated client-side • Compatible with Claude Desktop, Cursor, OpenWebUI &amp; OpenAI Endpoints
+        All `.zip` packages generated client-side • Compatible with Claude Desktop, Cursor, OpenWebUI &amp; OpenAI Endpoints • v1.1.0
       </div>
     </div>
   </footer>
@@ -2072,18 +2075,20 @@ Provide:
     // =========================================================================
     function initAudio() {
       if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
+        const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextCtor) return false;
+        audioCtx = new AudioContextCtor();
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
+      return true;
     }
 
     function playTombSound(type = 'stone') {
       if (!audioEnabled) return;
       try {
-        initAudio();
+        if (!initAudio()) return;
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -2132,6 +2137,11 @@ Provide:
 
     function toggleTombAudio() {
       audioEnabled = !audioEnabled;
+      if (audioEnabled && !initAudio()) {
+        audioEnabled = false;
+        showToast('Resonance Unavailable', 'Web Audio is not available in this browser.', '🔇');
+        return;
+      }
       const offIcon = document.getElementById('audio-icon-off');
       const onIcon = document.getElementById('audio-icon-on');
       const label = document.getElementById('audio-label');
@@ -2288,7 +2298,7 @@ Provide:
               <div class="flex items-start justify-between gap-2.5">
                 <div class="flex items-center gap-3 min-w-0">
                   <div class="w-11 h-11 recessed-crypt border ${isSelected ? 'border-ember-400/70' : 'border-crypt-600'} flex items-center justify-center text-xl shrink-0">
-                    ${c.icon}
+                    ${escapeHtml(c.icon)}
                   </div>
                   <div class="min-w-0">
                     <div class="text-[10px] font-mono uppercase tracking-wider text-ember-400/90 truncate">${escapeHtml(c.covenant)}</div>
@@ -2370,12 +2380,32 @@ Provide:
     }
 
     async function copyText(text, label) {
-      try {
-        await navigator.clipboard.writeText(text);
+      const copied = () => {
         playTombSound('stone');
         showToast('Rune Copied', `${label} copied to your clipboard.`, '📜');
+      };
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+        await navigator.clipboard.writeText(text);
+        copied();
+        return;
       } catch {
-        showToast('Copy Blocked', 'Clipboard access denied by browser.', '⚠️');
+        // Fallback for non-secure contexts (e.g. file://) where the async
+        // Clipboard API is unavailable or denied.
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand?.('copy');
+          ta.remove();
+          if (!ok) throw new Error('Copy command rejected');
+          copied();
+        } catch {
+          showToast('Copy Blocked', 'Clipboard access denied by browser.', '⚠️');
+        }
       }
     }
 
@@ -2394,6 +2424,52 @@ Provide:
     // =========================================================================
     // 7. MCP CODE & ZIP RELIQUARY GENERATORS (Python FastMCP + Node.js SDK)
     // =========================================================================
+    // Collapse CR/LF so user-supplied text can never break out of a generated
+    // one-line comment (Node) or docstring line (Python).
+    function singleLineText(str) {
+      return String(str ?? '').replace(/[\r\n]+/g, ' ').trim();
+    }
+
+    // Escape a value for safe inclusion inside a Python """...""" docstring.
+    function pyDocstringSafe(str) {
+      return singleLineText(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/"""/g, '\\"\\"\\"');
+    }
+
+    const PY_KEYWORDS = new Set(['False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while', 'with', 'yield']);
+
+    // Map an arbitrary schema property name to a valid Python identifier.
+    function pythonIdentifier(name, fallback) {
+      const cleaned = String(name || '').replace(/[^A-Za-z0-9_]/g, '_');
+      if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(cleaned) && !PY_KEYWORDS.has(cleaned)) return cleaned;
+      return fallback;
+    }
+
+    // Workflow filenames for a character, de-duplicated so repeated commands
+    // never silently overwrite each other inside the ZIP.
+    function workflowFileNames(char) {
+      const seen = new Map();
+      return (char.workflows || []).map(w => {
+        const base = slugify(w.command || w.title) + '.md';
+        const n = (seen.get(base) || 0) + 1;
+        seen.set(base, n);
+        return n > 1 ? base.replace(/\.md$/, `-${n}.md`) : base;
+      });
+    }
+
+    // Memoized MCP source builders: inspector renders and ZIP packaging reuse
+    // the same generated sources instead of rebuilding them on every render.
+    const _mcpSourceCache = new Map();
+    function cachedMcpSource(kind, char, builder) {
+      const key = kind + ':' + JSON.stringify([char.name, char.title, char.mcp]);
+      if (_mcpSourceCache.has(key)) return _mcpSourceCache.get(key);
+      const built = builder(char);
+      if (_mcpSourceCache.size > 24) _mcpSourceCache.clear();
+      _mcpSourceCache.set(key, built);
+      return built;
+    }
+
     function buildMcpConfigJson(char) {
       return JSON.stringify({
         mcpServers: {
@@ -2412,13 +2488,18 @@ Provide:
     }
 
     function buildPythonMcpServer(char) {
+      return cachedMcpSource('py', char, buildPythonMcpServerUncached);
+    }
+
+    function buildPythonMcpServerUncached(char) {
+      const pyLiteral = (x) => typeof x === 'string' ? JSON.stringify(x) : x === true ? 'True' : x === false ? 'False' : x === null ? 'None' : String(x);
       const toolsCode = char.mcp.tools.map((t) => {
         const props = (t.inputSchema && t.inputSchema.properties) ? t.inputSchema.properties : {};
         const req = new Set((t.inputSchema && t.inputSchema.required) || []);
-        const params = Object.entries(props).map(([k, v]) => {
+        const params = Object.entries(props).map(([k, v], i) => {
           let pyType = 'str';
           if (Array.isArray(v.enum) && v.enum.length) {
-            pyType = `Literal[${v.enum.map(x => JSON.stringify(x)).join(', ')}]`;
+            pyType = `Literal[${v.enum.map(pyLiteral).join(', ')}]`;
           } else if (v.type === 'integer') {
             pyType = 'int';
           } else if (v.type === 'number') {
@@ -2426,9 +2507,10 @@ Provide:
           } else if (v.type === 'boolean') {
             pyType = 'bool';
           }
-          return req.has(k) ? `${k}: ${pyType}` : `${k}: Optional[${pyType}] = None`;
+          const pyName = pythonIdentifier(k, `arg_${i}`);
+          return req.has(k) ? `${pyName}: ${pyType}` : `${pyName}: Optional[${pyType}] = None`;
         }).join(', ');
-        const argDictEntries = Object.keys(props).map(k => `${JSON.stringify(k)}: ${k}`).join(', ');
+        const argDictEntries = Object.keys(props).map((k, i) => `${JSON.stringify(k)}: ${pythonIdentifier(k, `arg_${i}`)}`).join(', ');
         const mockJson = JSON.stringify(t.mockOutput || { status: 'Invocation sealed.' }, null, 4);
         const safeDoc = JSON.stringify(t.description || t.name);
         return `
@@ -2436,7 +2518,7 @@ Provide:
 def ${t.name.replace(/[^a-zA-Z0-9_]/g, '_')}(${params}) -> str:
     ${safeDoc}
     try:
-        baseline = ${mockJson}
+        baseline = json.loads(${JSON.stringify(mockJson)})
         args = {${argDictEntries}}
         result = _analyze_relic_input(${JSON.stringify(t.name)}, args, baseline)
         return json.dumps({"relic": ${JSON.stringify(char.mcp.serverName)}, "tool": ${JSON.stringify(t.name)}, "output": result}, indent=2)
@@ -2446,8 +2528,8 @@ def ${t.name.replace(/[^a-zA-Z0-9_]/g, '_')}(${params}) -> str:
 
       return `#!/usr/bin/env python3
 """
-${char.name} — ${char.title}
-MCP Server: ${char.mcp.serverName} (v${char.mcp.version || '1.0.0'})
+${pyDocstringSafe(char.name)} — ${pyDocstringSafe(char.title)}
+MCP Server: ${pyDocstringSafe(char.mcp.serverName)} (v${pyDocstringSafe(char.mcp.version || '1.0.0')})
 
 Run locally:
   pip install -r requirements.txt
@@ -2458,7 +2540,12 @@ import random
 import re
 from pathlib import Path
 from typing import Literal, Optional
-from mcp.server.fastmcp import FastMCP
+try:
+    # mcp >= 2.0 renamed FastMCP to MCPServer (same .tool()/.run() API)
+    from mcp.server.mcpserver import MCPServer as FastMCP
+except ImportError:
+    # mcp 1.x
+    from mcp.server.fastmcp import FastMCP
 
 mcp = FastMCP(${JSON.stringify(char.mcp.serverName)})
 LEDGER_PATH = Path(__file__).with_name("crimson_ledger.json")
@@ -2466,6 +2553,14 @@ LEDGER_PATH = Path(__file__).with_name("crimson_ledger.json")
 
 def _scan_rules(text: str, rules: list[tuple[str, str]]) -> list[str]:
     return [msg for pat, msg in rules if re.search(pat, text, re.IGNORECASE)]
+
+
+def _load_ledger() -> list:
+    # A corrupt or hand-edited ledger must degrade to empty, not crash-loop.
+    try:
+        return json.loads(LEDGER_PATH.read_text()) if LEDGER_PATH.exists() else []
+    except (OSError, ValueError):
+        return []
 
 
 def _analyze_relic_input(tool_name: str, args: dict, baseline: dict) -> dict:
@@ -2528,14 +2623,14 @@ def _analyze_relic_input(tool_name: str, args: dict, baseline: dict) -> dict:
         return {**baseline, "action": args.get("action_declared") or "", "difficulty_class": dc, "roll_result": roll, "outcome_tier": tier}
 
     if tool_name == "record_blood_debt":
-        entries = json.loads(LEDGER_PATH.read_text()) if LEDGER_PATH.exists() else []
+        entries = _load_ledger()
         entry = {"debtor": args.get("debtor_entity"), "terms": args.get("oath_terms"), "reckoning": args.get("reckoning_date") or "unspecified"}
         entries.append(entry)
         LEDGER_PATH.write_text(json.dumps(entries, indent=2))
         return {**baseline, "inscribed_entry": entry, "total_oaths_in_ledger": len(entries)}
 
-    if tool_name == "summon_court_dossier" and LEDGER_PATH.exists():
-        entries = json.loads(LEDGER_PATH.read_text())
+    if tool_name == "summon_court_dossier":
+        entries = _load_ledger()
         q = str(args.get("subject_query") or "").lower()
         matches = [e for e in entries if q in json.dumps(e).lower()]
         return {**baseline, "matching_ledger_oaths": matches}
@@ -2549,6 +2644,10 @@ if __name__ == "__main__":
     }
 
     function buildNodeMcpServer(char) {
+      return cachedMcpSource('mjs', char, buildNodeMcpServerUncached);
+    }
+
+    function buildNodeMcpServerUncached(char) {
       const toolsCode = char.mcp.tools.map((t) => {
         const props = (t.inputSchema && t.inputSchema.properties) ? t.inputSchema.properties : {};
         const req = new Set((t.inputSchema && t.inputSchema.required) || []);
@@ -2565,7 +2664,7 @@ if __name__ == "__main__":
           }
           const opt = req.has(k) ? '' : '.optional()';
           const desc = v.description ? `.describe(${JSON.stringify(v.description)})` : '';
-          return `    ${k}: ${base}${opt}${desc}`;
+          return `    ${JSON.stringify(k)}: ${base}${opt}${desc}`;
         }).join(',\n');
         const payload = JSON.stringify(t.mockOutput || { status: 'Invocation sealed.' }, null, 2);
         return `
@@ -2607,6 +2706,15 @@ const LEDGER_PATH = path.join(__dirname, "crimson_ledger.json");
 
 function scanRules(text, rules) {
   return rules.filter(([re]) => re.test(text)).map(([, msg]) => msg);
+}
+
+// A corrupt or hand-edited ledger must degrade to empty, not crash-loop.
+function loadLedger() {
+  try {
+    return fs.existsSync(LEDGER_PATH) ? JSON.parse(fs.readFileSync(LEDGER_PATH, "utf8")) : [];
+  } catch {
+    return [];
+  }
 }
 
 function analyzeRelicInput(toolName, args, baseline) {
@@ -2674,15 +2782,15 @@ function analyzeRelicInput(toolName, args, baseline) {
   }
 
   if (toolName === "record_blood_debt") {
-    const entries = fs.existsSync(LEDGER_PATH) ? JSON.parse(fs.readFileSync(LEDGER_PATH, "utf8")) : [];
+    const entries = loadLedger();
     const entry = { debtor: args.debtor_entity, terms: args.oath_terms, reckoning: args.reckoning_date || "unspecified" };
     entries.push(entry);
     fs.writeFileSync(LEDGER_PATH, JSON.stringify(entries, null, 2));
     return { ...baseline, inscribed_entry: entry, total_oaths_in_ledger: entries.length };
   }
 
-  if (toolName === "summon_court_dossier" && fs.existsSync(LEDGER_PATH)) {
-    const entries = JSON.parse(fs.readFileSync(LEDGER_PATH, "utf8"));
+  if (toolName === "summon_court_dossier") {
+    const entries = loadLedger();
     const q = String(args.subject_query || "").toLowerCase();
     return { ...baseline, matching_ledger_oaths: entries.filter(e => JSON.stringify(e).toLowerCase().includes(q)) };
   }
@@ -2690,7 +2798,7 @@ function analyzeRelicInput(toolName, args, baseline) {
   return { ...baseline, input_metrics: metrics };
 }
 
-// ${char.name} — ${char.title}
+// ${singleLineText(char.name)} — ${singleLineText(char.title)}
 // Setup: npm install && node server.mjs
 const server = new McpServer({
   name: ${JSON.stringify(char.mcp.serverName)},
@@ -2721,7 +2829,7 @@ await server.connect(transport);
 | \`workflows/*.md\` | Multi-step slash-command ritual templates. |
 | \`mcp/mcp.json\` | Client configuration for Claude Desktop, Cursor, or Antigravity (replace relative \`./mcp/...\` with absolute paths if your client launches from \`$HOME\`). |
 | \`mcp/server.py\` | Runnable Python FastMCP server (\`pip install -r mcp/requirements.txt && python3 mcp/server.py\`). |
-| \`mcp/requirements.txt\` | Python MCP dependency pin (\`mcp>=1.2.0\`). |
+| \`mcp/requirements.txt\` | Python MCP dependency pin (\`mcp>=1.2.0,<3.0.0\`; generated server supports both the mcp 1.x FastMCP and mcp 2.x MCPServer APIs). |
 | \`mcp/server.mjs\` | Runnable Node.js MCP server (\`cd mcp && npm install && node server.mjs\`). |
 | \`character.json\` | Full portable JSON manifest. |
 `;
@@ -2734,15 +2842,15 @@ await server.connect(transport);
       rootFolder.file('character.json', JSON.stringify(char, null, 2));
 
       const wfFolder = rootFolder.folder('workflows');
-      char.workflows.forEach((w) => {
-        const name = slugify(w.command || w.title) + '.md';
-        wfFolder.file(name, `# ${w.command} — ${w.title}\n\n${w.description || ''}\n\n\`\`\`markdown\n${w.template}\n\`\`\`\n`);
+      const wfNames = workflowFileNames(char);
+      char.workflows.forEach((w, idx) => {
+        wfFolder.file(wfNames[idx], `# ${w.command} — ${w.title}\n\n${w.description || ''}\n\n\`\`\`markdown\n${w.template}\n\`\`\`\n`);
       });
 
       const mcpFolder = rootFolder.folder('mcp');
       mcpFolder.file('mcp.json', buildMcpConfigJson(char));
       mcpFolder.file('server.py', buildPythonMcpServer(char));
-      mcpFolder.file('requirements.txt', 'mcp>=1.2.0\n');
+      mcpFolder.file('requirements.txt', 'mcp>=1.2.0,<3.0.0\n');
       mcpFolder.file('server.mjs', buildNodeMcpServer(char));
       mcpFolder.file('package.json', JSON.stringify({
         name: slugify(char.id) + '-mcp',
@@ -2750,8 +2858,8 @@ await server.connect(transport);
         type: 'module',
         description: `MCP Relic Server for ${char.name}`,
         dependencies: {
-          '@modelcontextprotocol/sdk': '^1.17.0',
-          zod: '^3.24.0'
+          '@modelcontextprotocol/sdk': '^1.32.2',
+          zod: '^4.0.0'
         }
       }, null, 2));
     }
@@ -2772,15 +2880,19 @@ await server.connect(transport);
         showToast('JSZip Unavailable', 'Could not load JSZip library from CDN.', '⚠️');
         return;
       }
-      const char = characters.find(c => c.id === charId) || getActiveCharacter();
-      const zip = new JSZip();
-      const folderName = slugify(char.id);
-      addCharacterToZipFolder(zip.folder(folderName), char);
-      const blob = await zip.generateAsync({ type: 'blob' });
-      const filename = `${folderName}-reliquary.zip`;
-      triggerBlobDownload(blob, filename);
-      playTombSound('chime');
-      showToast('Reliquary Exhumed', `Downloaded ${filename}`, '⚰️');
+      try {
+        const char = characters.find(c => c.id === charId) || getActiveCharacter();
+        const zip = new JSZip();
+        const folderName = slugify(char.id);
+        addCharacterToZipFolder(zip.folder(folderName), char);
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const filename = `${folderName}-reliquary.zip`;
+        triggerBlobDownload(blob, filename);
+        playTombSound('chime');
+        showToast('Reliquary Exhumed', `Downloaded ${filename}`, '⚰️');
+      } catch (err) {
+        showToast('Exhumation Failed', err?.message || 'ZIP generation failed.', '⚠️');
+      }
     }
 
     function downloadActiveCharacterZip() {
@@ -2792,15 +2904,19 @@ await server.connect(transport);
         showToast('JSZip Unavailable', 'Could not load JSZip library from CDN.', '⚠️');
         return;
       }
-      const zip = new JSZip();
-      const root = zip.folder('medievallm-anthology');
-      characters.forEach((char) => {
-        addCharacterToZipFolder(root.folder(slugify(char.id)), char);
-      });
-      const blob = await zip.generateAsync({ type: 'blob' });
-      triggerBlobDownload(blob, 'medievallm-anthology.zip');
-      playTombSound('summon');
-      showToast('Anthology Exhumed', `Bundled ${characters.length} revenants into .zip`, '📚');
+      try {
+        const zip = new JSZip();
+        const root = zip.folder('medievallm-anthology');
+        characters.forEach((char) => {
+          addCharacterToZipFolder(root.folder(slugify(char.id)), char);
+        });
+        const blob = await zip.generateAsync({ type: 'blob' });
+        triggerBlobDownload(blob, 'medievallm-anthology.zip');
+        playTombSound('summon');
+        showToast('Anthology Exhumed', `Bundled ${characters.length} revenants into .zip`, '📚');
+      } catch (err) {
+        showToast('Exhumation Failed', err?.message || 'ZIP generation failed.', '⚠️');
+      }
     }
 
     // =========================================================================
@@ -2861,7 +2977,7 @@ await server.connect(transport);
       // ZIP tree preview
       const folder = slugify(char.id);
       document.getElementById('zip-bundle-filename').textContent = `${folder}-reliquary.zip`;
-      const wfFiles = char.workflows.map(w => `│   ├── ${slugify(w.command || w.title)}.md`).join('\n');
+      const wfFiles = workflowFileNames(char).map(n => `│   ├── ${n}`).join('\n');
       document.getElementById('inspector-zip-tree').innerHTML = `<pre class="whitespace-pre leading-relaxed text-[11px] text-bone-300">${escapeHtml(folder)}/
 ├── README.md
 ├── system_prompt.md
@@ -2900,7 +3016,7 @@ ${escapeHtml(wfFiles)}
     function updateActiveCharacterSystemPrompt(newVal) {
       const char = getActiveCharacter();
       char.systemPrompt = newVal;
-      saveCustomState();
+      queueSaveCustomState();
       updateTokenEstimate();
     }
 
@@ -3035,7 +3151,11 @@ ${escapeHtml(wfFiles)}
       const tool = char.mcp.tools[idx];
       if (!tool) return;
       playTombSound('chime');
-      appendChatBubble('mcp', `⚒ MCP Tool Invoked: ${tool.name}`, JSON.stringify(tool.mockOutput || { status: 'Executed' }, null, 2));
+      // Run the same local analyzer the live tool-call loop uses, so the
+      // one-click test shows analyzed output (metrics + findings), not a
+      // bare canned mock.
+      const result = executeLocalRelicTool(char, tool.name, {});
+      appendChatBubble('mcp', `⚒ MCP Tool Invoked: ${tool.name}`, JSON.stringify(result, null, 2));
     }
 
     function clearSeanceChat() {
@@ -3057,11 +3177,20 @@ ${escapeHtml(wfFiles)}
     }
 
     function formatChatMarkdown(text) {
+      // Escape first, then lift fenced code blocks behind placeholders so
+      // bold/italic/inline-code passes can never mangle code content.
       let safe = escapeHtml(text);
-      safe = safe.replace(/```([\s\S]*?)```/g, '<pre class="recessed-crypt p-3 my-2 text-xs font-mono text-blight-400 overflow-x-auto">$1</pre>');
-      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 bg-crypt-950 border border-crypt-700 text-ember-300 font-mono text-xs">$1</code>');
-      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-bone-100 font-semibold">$1</strong>');
+      const blocks = [];
+      safe = safe.replace(/```([\s\S]*?)```/g, (_m, code) => {
+        blocks.push(code);
+        return `\u0001${blocks.length - 1}\u0001`;
+      });
+      safe = safe.replace(/`([^`\n]+)`/g, '<code class="px-1 py-0.5 bg-crypt-950 border border-crypt-700 text-ember-300 font-mono text-xs">$1</code>');
+      safe = safe.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="text-bone-100 font-semibold">$1</strong>');
+      safe = safe.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
       safe = safe.replace(/\n/g, '<br>');
+      safe = safe.replace(/\u0001(\d+)\u0001/g, (_m, i) =>
+        `<pre class="recessed-crypt p-3 my-2 text-xs font-mono text-blight-400 overflow-x-auto">${blocks[Number(i)]}</pre>`);
       return safe;
     }
 
@@ -3095,7 +3224,7 @@ ${escapeHtml(wfFiles)}
         wrap.innerHTML = `
           <div class="max-w-[85%] min-w-0 crypt-panel p-3.5 border-crypt-600 space-y-1.5">
             <div class="flex items-center gap-2 text-[11px] font-serif uppercase tracking-wider text-ember-300">
-              <span>${char.icon}</span>
+              <span>${escapeHtml(char.icon)}</span>
               <span>${escapeHtml(title || char.name)}</span>
             </div>
             <div class="text-sm text-bone-200 leading-relaxed break-words">${formatChatMarkdown(content)}</div>
@@ -3119,7 +3248,8 @@ ${escapeHtml(wfFiles)}
       const preset = document.getElementById('api-preset').value;
       const endpointRaw = document.getElementById('api-endpoint').value.trim();
       const model = document.getElementById('api-model').value.trim() || 'gpt-4o-mini';
-      const temp = parseFloat(document.getElementById('api-temp').value) || 0.75;
+      const tempParsed = parseFloat(document.getElementById('api-temp').value);
+      const temp = Number.isFinite(tempParsed) ? tempParsed : 0.75;
       const systemContent = buildCompiledSystemMessage(char);
       const historyMsgs = seanceHistory.slice(-10);
       const messagesWithNew = userMessage ? [...historyMsgs, { role: 'user', content: userMessage }] : historyMsgs;
@@ -3132,7 +3262,7 @@ ${escapeHtml(wfFiles)}
             model,
             max_tokens: 1024,
             temperature: temp,
-            system: systemContent,
+            ...(systemContent ? { system: systemContent } : {}),
             messages: messagesWithNew
           }
         };
@@ -3191,6 +3321,10 @@ ${mockOut}
 \`\`\`
 *Note: Supply a live OpenAI, OpenRouter, Anthropic, Groq, or local Ollama endpoint in the **Astral API Conduit** panel for full live inference.*`;
     }
+
+    // In-memory mirror of the generated servers' crimson_ledger.json, so the
+    // browser analyzer behaves like the Python/Node relics for ledger tools.
+    const _browserLedger = [];
 
     function executeLocalRelicTool(char, toolName, rawArgs) {
       const tool = (char.mcp?.tools || []).find(t => t.name === toolName);
@@ -3266,10 +3400,35 @@ ${mockOut}
         return { ...baseline, action: parsedArgs.action_declared || '', difficulty_class: dc, roll_result: roll, outcome_tier };
       }
 
+      if (toolName === 'record_blood_debt') {
+        const entry = { debtor: parsedArgs.debtor_entity, terms: parsedArgs.oath_terms, reckoning: parsedArgs.reckoning_date || 'unspecified' };
+        _browserLedger.push(entry);
+        return { ...baseline, inscribed_entry: entry, total_oaths_in_ledger: _browserLedger.length };
+      }
+
+      if (toolName === 'summon_court_dossier' && _browserLedger.length) {
+        const q = String(parsedArgs.subject_query || '').toLowerCase();
+        const matches = _browserLedger.filter(e => JSON.stringify(e).toLowerCase().includes(q));
+        return { ...baseline, matching_ledger_oaths: matches };
+      }
+
       return { ...baseline, input_metrics: metrics };
     }
 
+    // Guard against concurrent submissions (Enter key + button, impatient
+    // double-invoke) interleaving history while a live request is in flight.
+    let _seanceInFlight = false;
     async function handleSeanceSubmit(event) {
+      if (_seanceInFlight) return;
+      _seanceInFlight = true;
+      try {
+        return await handleSeanceSubmitInner(event);
+      } finally {
+        _seanceInFlight = false;
+      }
+    }
+
+    async function handleSeanceSubmitInner(event) {
       if (event) event.preventDefault();
       const inputEl = document.getElementById('seance-input');
       const userMsg = inputEl.value.trim();
@@ -3303,6 +3462,15 @@ ${mockOut}
       sendBtn.disabled = true;
       const thinkingEl = appendChatBubble('assistant', char.name, '*Consulting the astral conduit...*');
 
+      // Bound every live request so a hung endpoint cannot brick the altar
+      // (falls through to the existing error/fallback handling on abort).
+      const fetchWithTimeout = (url, opts) => {
+        if (typeof AbortController !== 'function') return fetch(url, opts);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 120000);
+        return fetch(url, { ...opts, signal: controller.signal }).finally(() => clearTimeout(timer));
+      };
+
       try {
         const spec = buildApiRequestSpec(userMsg);
         const headers = { 'Content-Type': 'application/json' };
@@ -3314,7 +3482,7 @@ ${mockOut}
           headers['Authorization'] = `Bearer ${key}`;
         }
 
-        const res = await fetch(spec.url, {
+        const res = await fetchWithTimeout(spec.url, {
           method: 'POST',
           headers,
           body: JSON.stringify(spec.body)
@@ -3327,7 +3495,34 @@ ${mockOut}
 
         let replyText = '';
         if (spec.provider === 'anthropic') {
-          replyText = (data.content || []).map(b => b.text || '').join('\n').trim();
+          // Anthropic tool_use loop (parity with the OpenAI tool_calls loop):
+          // execute relic tools locally, return tool_result blocks.
+          let anthropicData = data;
+          let rounds = 0;
+          while (rounds < 2) {
+            const toolUses = (anthropicData.content || []).filter(b => b.type === 'tool_use');
+            if (!toolUses.length) break;
+            spec.body.messages.push({ role: 'assistant', content: anthropicData.content || [] });
+            const toolResults = toolUses.map(tu => {
+              const resultObj = executeLocalRelicTool(char, tu.name || 'unknown_relic', tu.input || {});
+              const resultStr = JSON.stringify(resultObj, null, 2);
+              appendChatBubble('mcp', `⚒ MCP Tool Executed: ${tu.name}(${JSON.stringify(tu.input || {})})`, resultStr);
+              return { type: 'tool_result', tool_use_id: tu.id, content: resultStr };
+            });
+            spec.body.messages.push({ role: 'user', content: toolResults });
+            rounds++;
+            const followRes = await fetchWithTimeout(spec.url, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify(spec.body)
+            });
+            const followData = await followRes.json().catch(() => ({}));
+            if (!followRes.ok) {
+              throw new Error(followData.error?.message || `HTTP ${followRes.status} from ${spec.url}`);
+            }
+            anthropicData = followData;
+          }
+          replyText = (anthropicData.content || []).filter(b => b.type === 'text').map(b => b.text || '').join('\n').trim();
         } else {
           let msg = data.choices?.[0]?.message;
           let rounds = 0;
@@ -3347,7 +3542,7 @@ ${mockOut}
               });
             }
             spec.body.messages.push(msg, ...toolResults);
-            const followRes = await fetch(spec.url, {
+            const followRes = await fetchWithTimeout(spec.url, {
               method: 'POST',
               headers,
               body: JSON.stringify(spec.body)
@@ -3421,13 +3616,13 @@ Speak in solemn liturgical cadences. You audit OpenAPI specs, GraphQL schemas, a
       const toolNames = document.getElementById('forge-mcp-tools').value.split(',').map(s => s.trim()).filter(Boolean);
 
       const skills = document.getElementById('forge-skills').value.split('\n').map(line => line.trim()).filter(Boolean).map((line, i) => {
-        const [sName, sDesc] = line.split('|').map(x => x.trim());
+        const [sName, sDesc, ...sRest] = line.split('|').map(x => x.trim());
         return {
           id: `custom_skill_${i}`,
           name: sName || `Arcane Skill ${i + 1}`,
           level: 'Master (Rank VIII)',
           type: covenant,
-          description: sDesc || 'Custom forged capability.'
+          description: [sDesc, ...sRest].filter(Boolean).join(' | ') || 'Custom forged capability.'
         };
       });
 
@@ -3457,8 +3652,8 @@ Speak in solemn liturgical cadences. You audit OpenAPI specs, GraphQL schemas, a
           command: 'python3',
           args: ['./mcp/server.py'],
           env: { FORGED_IN_OSSUARY: 'true' },
-          tools: (toolNames.length ? toolNames : ['consult_relic']).map(tName => ({
-            name: tName.replace(/[^a-zA-Z0-9_]/g, '_'),
+          tools: [...new Set((toolNames.length ? toolNames : ['consult_relic']).map(tName => tName.replace(/[^a-zA-Z0-9_]/g, '_')).filter(Boolean))].map(tName => ({
+            name: tName,
             description: `Custom relic tool ${tName} bound to ${name}.`,
             inputSchema: {
               type: 'object',
@@ -3488,7 +3683,16 @@ Speak in solemn liturgical cadences. You audit OpenAPI specs, GraphQL schemas, a
       } catch {}
     }
 
-    function saveApiSettings() {
+    // Debounced save for per-keystroke edits (prompt editor): stringifying
+    // the full character vault on every keypress is wasteful.
+    let _queueCustomTimer = null;
+    function queueSaveCustomState() {
+      clearTimeout(_queueCustomTimer);
+      _queueCustomTimer = setTimeout(saveCustomState, 400);
+    }
+
+    function flushApiSettings() {
+      clearTimeout(_apiSaveTimer);
       try {
         localStorage.setItem('ossuary_api_v1', JSON.stringify({
           preset: document.getElementById('api-preset').value,
@@ -3499,6 +3703,68 @@ Speak in solemn liturgical cadences. You audit OpenAPI specs, GraphQL schemas, a
       } catch {}
     }
 
+    // Debounced: updateConduitStatusPill() runs on every API-key keystroke.
+    let _apiSaveTimer = null;
+    function saveApiSettings() {
+      clearTimeout(_apiSaveTimer);
+      _apiSaveTimer = setTimeout(flushApiSettings, 300);
+    }
+
+    // Validate/coerce a persisted character into the full runtime shape.
+    // Persisted state is untrusted input (older versions, hand-edits, quota
+    // truncation): a malformed entry must never crash every render path.
+    function sanitizeCharacter(raw) {
+      if (!raw || typeof raw !== 'object' || !raw.id || !raw.name) return null;
+      const builtin = INITIAL_CHARACTERS.find(b => b.id === raw.id) || null;
+      const str = (v, fb) => typeof v === 'string' ? v : fb;
+      const strArr = (v, fb) => Array.isArray(v) ? v.filter(x => typeof x === 'string') : fb;
+      const rawMcp = (raw.mcp && typeof raw.mcp === 'object') ? raw.mcp : {};
+      const builtinMcp = builtin ? builtin.mcp : null;
+      return {
+        id: String(raw.id),
+        name: str(raw.name, 'Unnamed Revenant'),
+        title: str(raw.title, builtin?.title || 'Forged Revenant'),
+        covenant: str(raw.covenant, builtin?.covenant || 'Warfare & Architecture'),
+        era: str(raw.era, builtin?.era || 'Forgotten Age'),
+        icon: str(raw.icon, builtin?.icon || '💀'),
+        epitaph: str(raw.epitaph, builtin?.epitaph || ''),
+        systemPrompt: str(raw.systemPrompt, builtin?.systemPrompt || ''),
+        skills: (Array.isArray(raw.skills) ? raw.skills : (builtin?.skills || []))
+          .filter(s => s && typeof s === 'object')
+          .map((s, i) => ({
+            id: str(s.id, `skill_${i}`),
+            name: str(s.name, 'Arcane Skill'),
+            level: str(s.level, 'Master (Rank VIII)'),
+            type: str(s.type, 'Arcane'),
+            description: str(s.description, ''),
+            ...(typeof s.protocol === 'string' ? { protocol: s.protocol } : {}),
+          })),
+        mcp: {
+          serverName: str(rawMcp.serverName, builtinMcp?.serverName || '@crypt-mcp/custom-relic'),
+          version: str(rawMcp.version, builtinMcp?.version || '1.0.0'),
+          command: str(rawMcp.command, builtinMcp?.command || 'python3'),
+          args: strArr(rawMcp.args, builtinMcp?.args || ['./mcp/server.py']),
+          env: (rawMcp.env && typeof rawMcp.env === 'object' && !Array.isArray(rawMcp.env)) ? rawMcp.env : (builtinMcp?.env || {}),
+          tools: (Array.isArray(rawMcp.tools) ? rawMcp.tools : (builtinMcp?.tools || []))
+            .filter(t => t && typeof t === 'object')
+            .map((t, i) => ({
+              name: str(t.name, `tool_${i}`),
+              description: str(t.description, ''),
+              inputSchema: (t.inputSchema && typeof t.inputSchema === 'object') ? t.inputSchema : { type: 'object', properties: {} },
+              mockOutput: (t.mockOutput && typeof t.mockOutput === 'object') ? t.mockOutput : { status: 'Invocation sealed.' },
+            })),
+        },
+        workflows: (Array.isArray(raw.workflows) ? raw.workflows : (builtin?.workflows || []))
+          .filter(w => w && typeof w === 'object')
+          .map((w, i) => ({
+            command: str(w.command, `/ritual-${i + 1}`),
+            title: str(w.title, 'Custom Ritual'),
+            description: str(w.description, ''),
+            template: str(w.template, ''),
+          })),
+      };
+    }
+
     function loadSavedState() {
       try {
         const builtInIds = new Set(INITIAL_CHARACTERS.map(c => c.id));
@@ -3506,13 +3772,17 @@ Speak in solemn liturgical cadences. You audit OpenAPI specs, GraphQL schemas, a
         const savedV1 = localStorage.getItem('ossuary_characters_v1');
         if (savedV2) {
           const parsed = JSON.parse(savedV2);
-          if (Array.isArray(parsed) && parsed.length) characters = parsed;
+          if (Array.isArray(parsed)) {
+            const clean = parsed.map(sanitizeCharacter).filter(Boolean);
+            if (clean.length) characters = clean;
+          }
         } else if (savedV1) {
           // Preserve user-forged characters from v1 while upgrading the 6 built-in characters
           const parsedV1 = JSON.parse(savedV1);
           if (Array.isArray(parsedV1)) {
             const customOnly = parsedV1.filter(c => c && c.id && !builtInIds.has(c.id));
-            characters = [...customOnly, ...JSON.parse(JSON.stringify(INITIAL_CHARACTERS))];
+            characters = [...customOnly, ...JSON.parse(JSON.stringify(INITIAL_CHARACTERS))].map(sanitizeCharacter).filter(Boolean);
+            if (!characters.length) characters = JSON.parse(JSON.stringify(INITIAL_CHARACTERS));
           }
         }
         const savedApi = localStorage.getItem('ossuary_api_v1');
@@ -3532,6 +3802,7 @@ Speak in solemn liturgical cadences. You audit OpenAPI specs, GraphQL schemas, a
     function initTombParticles() {
       const canvas = document.getElementById('tomb-particles');
       if (!canvas) return;
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
       const ctx = canvas.getContext('2d');
       let w = (canvas.width = window.innerWidth);
       let h = (canvas.height = window.innerHeight);
@@ -3551,6 +3822,9 @@ Speak in solemn liturgical cadences. You audit OpenAPI specs, GraphQL schemas, a
         ember: Math.random() > 0.75
       }));
 
+      // Pause the ambient loop while the tab is hidden instead of burning
+      // frames on invisible work.
+      let rafId = null;
       function frame() {
         ctx.clearRect(0, 0, w, h);
         for (const m of motes) {
@@ -3564,9 +3838,20 @@ Speak in solemn liturgical cadences. You audit OpenAPI specs, GraphQL schemas, a
           ctx.fillStyle = m.ember ? `rgba(212, 175, 55, ${m.alpha})` : `rgba(230, 222, 200, ${m.alpha * 0.65})`;
           ctx.fill();
         }
-        requestAnimationFrame(frame);
+        rafId = requestAnimationFrame(frame);
       }
-      frame();
+      function startParticles() {
+        if (rafId === null && !document.hidden) rafId = requestAnimationFrame(frame);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (rafId !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+          rafId = null;
+        } else {
+          startParticles();
+        }
+      });
+      startParticles();
     }
 
     // =========================================================================
@@ -3578,6 +3863,24 @@ Speak in solemn liturgical cadences. You audit OpenAPI specs, GraphQL schemas, a
       selectCharacter(characters[0].id);
       updateConduitStatusPill();
       initTombParticles();
+
+      // Payload modal: Esc to close, click backdrop to close.
+      const payloadModal = document.getElementById('payload-modal');
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !payloadModal.classList.contains('hidden')) {
+          toggleCompiledPayloadModal();
+        }
+      });
+      payloadModal.addEventListener('click', (e) => {
+        if (e.target === payloadModal) toggleCompiledPayloadModal();
+      });
+
+      // Flush debounced persistence when the page goes away.
+      const flushSaves = () => { saveCustomState(); flushApiSettings(); };
+      window.addEventListener('beforeunload', flushSaves);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) flushSaves();
+      });
     });
   </script>
 </body>

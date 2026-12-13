@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+*.py[cod]
+crimson_ledger.json
+.DS_Store
