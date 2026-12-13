@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.1.1 — 2026-12-13 (production hardening)
+
+- **Tailwind Play CDN eliminated.** The mutable `cdn.tailwindcss.com` script
+  (latest-v3, unpinnable, runtime JIT) is replaced by a build-time stylesheet:
+  `tailwind.config.js` (same theme tokens, plus the missing `blight.300` that
+  made `hover:text-blight-300` a dead class since v1.0), `src/tailwind.css`
+  entry, and committed minified output at `assets/styles.css` (23.9 KB).
+  Regenerate with `npm run build` after class changes; no build is needed to
+  run or deploy. Dev-only dependency `tailwindcss ^3.4.17` (lockfile committed).
+- **JSZip vendored locally** at `assets/vendor/jszip.min.js` (3.10.2,
+  byte-identical to the SRI-verified CDN file; SHA-512 recorded in
+  `index.html` and the README). The app's only remaining external requests
+  are Google Fonts.
+- Verified: class-coverage audit (340 runtime-assigned tokens), `npm test`
+  42/42, headless-Chrome CDP 17/17 computed-style + network checks (no CDN
+  script requests), and desktop/mobile screenshots pixel-faithful to v1.1.0.
+
 ## v1.1.0 — 2026-12-13 (autonomous polish pass)
 
 ### Critical fixes

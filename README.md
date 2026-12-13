@@ -1,28 +1,47 @@
 # MedievaLLM — Ancient Tomb of LLM Revenants & MCP Relics
 
-A single-file static web app (`index.html`, no build step) that hosts dark-fantasy
-LLM personas — "revenants" — each bundling a system prompt, a skills matrix,
-workflow prompt templates, and a **runnable MCP server** (Python + Node.js).
-Browse the vault, inspect/edit a persona, test it live in chat against your own
-API endpoint (or the offline Tomb Simulacrum), forge custom personas, and
-download any persona (or the full anthology) as a client-generated `.zip`.
+A static web app (`index.html` + committed `assets/`, no build step required
+to run) that hosts dark-fantasy LLM personas — "revenants" — each bundling a
+system prompt, a skills matrix, workflow prompt templates, and a **runnable
+MCP server** (Python + Node.js). Browse the vault, inspect/edit a persona,
+test it live in chat against your own API endpoint (or the offline Tomb
+Simulacrum), forge custom personas, and download any persona (or the full
+anthology) as a client-generated `.zip`.
 
 `prompt.md` is the original product brief the tomb was raised from.
 
 ## Run it
 
-No build, no server required:
+No build, no server required (the compiled stylesheet and JSZip are committed):
 
 - Open `index.html` directly in a browser, **or**
 - Serve it statically, e.g. `python3 -m http.server 8000` then visit
-  `http://localhost:8000`, **or** deploy the file to any static host
-  (GitHub Pages works as-is).
+  `http://localhost:8000`, **or** deploy the folder to any static host
+  (GitHub Pages works as-is; keep the `assets/` folder alongside).
 
-External runtime dependencies (loaded from CDN): Tailwind CSS (Play CDN),
-JSZip 3.10.2 (SRI-pinned), and Google Fonts. Everything else — personas,
-ZIP packaging, the offline simulacrum, and the local MCP tool analyzer —
-runs entirely client-side. API keys stay in memory/local storage on your
-machine and are sent only to the endpoint you configure.
+Runtime dependencies: Tailwind CSS is **build-time** (`assets/styles.css`,
+generated — see below), JSZip 3.10.2 is **vendored locally**
+(`assets/vendor/jszip.min.js`, byte-identical to the SRI-verified CDN pin).
+Google Fonts is the only remaining external request. Everything else —
+personas, ZIP packaging, the offline simulacrum, and the local MCP tool
+analyzer — runs entirely client-side. API keys stay in memory/local storage
+on your machine and are sent only to the endpoint you configure.
+
+### Rebuilding the CSS
+
+If you add/change Tailwind classes in `index.html` (including classes inside
+JS template strings — Tailwind scans the whole file), regenerate the
+stylesheet and commit the result:
+
+```sh
+npm install   # dev-only: tailwindcss 3.4.x
+npm run build # tailwindcss -i src/tailwind.css -o assets/styles.css --minify
+```
+
+Theme tokens live in `tailwind.config.js`; entry directives in
+`src/tailwind.css`. Verify coverage before shipping: every class token in
+the markup (static *and* JS-assigned) should have a matching selector in
+`assets/styles.css`.
 
 ## What's inside
 
@@ -78,15 +97,18 @@ generated-Python checks (skipped gracefully otherwise).
 
 ## Production notes
 
-- **Tailwind Play CDN** is a mutable latest-v3 script, so it cannot be
-  SRI-pinned; for a hardened deployment, replace it with a build-time
-  Tailwind stylesheet and self-host. JSZip is pinned to 3.10.2 with an SRI
-  hash; the generated MCP servers pin tested SDK ranges
-  (`mcp>=1.2.0,<3.0.0`, `@modelcontextprotocol/sdk ^1.32.2`, `zod ^4`).
+- **No mutable CDN scripts.** Tailwind is compiled at build time to
+  `assets/styles.css` (23.9 KB minified; regenerate with `npm run build`),
+  and JSZip 3.10.2 is vendored at `assets/vendor/jszip.min.js` (SHA-512
+  `/ICos1xr6gGjsbC2d7Z6D0hmKAnNbkCv5Pp803Q75xgHowbEcgI4CVOHMHUux/ZorCuod6dzuJOjfNoCKV0tRw==`,
+  matching the former CDN SRI pin). The only external requests left are
+  Google Fonts (stable css2 API, `display=swap`). The generated MCP servers
+  pin tested SDK ranges (`mcp>=1.2.0,<3.0.0`,
+  `@modelcontextprotocol/sdk ^1.32.2`, `zod ^4`).
 - Persisted vault state (`localStorage`) is validated/coerced on load
   (`sanitizeCharacter`), so older or corrupted saves degrade gracefully
   instead of breaking the app.
-- See `CHANGELOG.md` for the v1.1.0 polish pass.
+- See `CHANGELOG.md` for the v1.1.0 polish pass and v1.1.1 build-time hardening.
 
 ## License
 

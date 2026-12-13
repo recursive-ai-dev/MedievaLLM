@@ -1,12 +1,16 @@
 {
   "name": "medievallm",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
-  "description": "MedievaLLM — Ancient Tomb of LLM Revenants & MCP Relics (single-file static app)",
+  "description": "MedievaLLM — Ancient Tomb of LLM Revenants & MCP Relics (static app: index.html + committed assets)",
   "scripts": {
+    "build": "tailwindcss -i src/tailwind.css -o assets/styles.css --minify",
     "test": "node tests/run-tests.mjs"
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
   }
 }

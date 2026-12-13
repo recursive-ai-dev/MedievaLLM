@@ -10,60 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- JSZip for client-side .zip packaging (SRI-verified pin) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js" integrity="sha512-/ICos1xr6gGjsbC2d7Z6D0hmKAnNbkCv5Pp803Q75xgHowbEcgI4CVOHMHUux/ZorCuod6dzuJOjfNoCKV0tRw==" crossorigin="anonymous"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            crypt: {
-              950: '#070609',
-              900: '#0d0c11',
-              850: '#131119',
-              800: '#1a1722',
-              700: '#272333',
-              600: '#383247',
-            },
-            bone: {
-              100: '#f5efe1',
-              200: '#e6dec8',
-              300: '#cfc2a3',
-              400: '#a89979',
-              500: '#7d7056',
-            },
-            ember: {
-              300: '#f6c467',
-              400: '#d4af37',
-              500: '#b58922',
-              600: '#8c6210',
-            },
-            blight: {
-              400: '#4fd19c',
-              500: '#2e9e71',
-              900: '#0c291e',
-            },
-            blood: {
-              400: '#e05252',
-              500: '#a82424',
-              700: '#6e1313',
-              900: '#2d0707',
-            }
-          },
-          fontFamily: {
-            display: ['"Cinzel Decorative"', 'serif'],
-            serif: ['"Cinzel"', 'serif'],
-            lore: ['"Cormorant Garamond"', 'serif'],
-            sans: ['"Inter"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Tailwind: build-time stylesheet (npm run build; see tailwind.config.js) -->
+  <link rel="stylesheet" href="assets/styles.css">
+  <!-- JSZip 3.10.2 vendored locally (sha512-/ICos1xr6gGjsbC2d7Z6D0hmKAnNbkCv5Pp803Q75xgHowbEcgI4CVOHMHUux/ZorCuod6dzuJOjfNoCKV0tRw==) -->
+  <script src="assets/vendor/jszip.min.js"></script>
   <style>
     :root {
       --torch-glow: rgba(212, 175, 55, 0.14);
@@ -1041,7 +991,7 @@ Oath of Iron | Responds with terse, medieval gravitas and zero filler</textarea>
         <span>MedievaLLM — Ancient Dark Fantasy LLM Persona &amp; MCP Reliquary</span>
       </div>
       <div class="font-mono text-[11px] text-bone-400">
-        All `.zip` packages generated client-side • Compatible with Claude Desktop, Cursor, OpenWebUI &amp; OpenAI Endpoints • v1.1.0
+        All `.zip` packages generated client-side • Compatible with Claude Desktop, Cursor, OpenWebUI &amp; OpenAI Endpoints • v1.1.1
       </div>
     </div>
   </footer>
